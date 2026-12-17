@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asignación de Predicación</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --whatsapp: #25D366;
+            --maps: #ea4335;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #1f2937;
+            --border: #d1d5db;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 16px;
+            padding-bottom: 50px;
+        }
+        .container { max-width: 600px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 24px; }
+        header h1 { margin: 0; color: var(--primary); font-size: 1.7rem; }
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            cursor: pointer;
+        }
+        .card h2 { margin: 0 0 8px 0; font-size: 1.25rem; color: var(--primary); }
+        .card p { margin: 0; color: #4b5563; font-size: 0.95rem; }
+        .section {
+            display: none;
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 16px;
+        }
+        .section.active { display: block; }
+        .censo-box {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border: 2px solid #93c5fd;
+            margin-top: 20px;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            box-sizing: border-box;
+        }
+        .btn-primary { background: var(--primary); color: white; width: 100%; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary { background: #e5e7eb; color: var(--text); margin-bottom: 16px; }
+        .btn-search-maps { background: var(--maps); color: white; width: 100%; margin-top: 8px; }
+        .btn-whatsapp { background: var(--whatsapp); color: white; padding: 6px 10px; font-size: 0.85rem; }
+        .btn-maps { background: var(--maps); color: white; padding: 6px 10px; font-size: 0.85rem; }
+        .btn-edit { background: #f59e0b; color: white; padding: 6px 10px; font-size: 0.85rem; }
+        .btn-delete { background: #ef4444; color: white; padding: 6px 10px; font-size: 0.85rem; }
+        .btn-cloud { background: #059669; color: white; width: 100%; margin-top: 8px; }
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        .record-item {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 12px;
+            background: #f9fafb;
+        }
+        .record-header { font-weight: bold; font-size: 1.05rem; color: var(--primary); margin-bottom: 4px; }
+        .record-sub { font-size: 0.9rem; color: #374151; margin-top: 4px; word-break: break-word; }
+        .record-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .assign-panel {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        .badge-sender {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            box-sizing: border-box;
+            z-index: 1000;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+        }
+        .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+        .modal-actions .btn { flex: 1; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Asignación de Predicación</h1>
+    </header>
+
+    <div id="home-menu">
+        <div class="card" onclick="showSection('territorios-sec')">
+            <h2>📍 19 Territorios</h2>
+            <p>Seleccionar territorio, registrar direcciones y compartir por WhatsApp</p>
+        </div>
+
+        <div class="card" onclick="showSection('mercados-sec')">
+            <h2>🏪 Mercados de la Capital</h2>
+            <p>Registro y seguimiento en mercados de Ciudad de Guatemala</p>
+        </div>
+    </div>
+
+    <!-- SECCIÓN TERRITORIOS -->
+    <div id="territorios-sec" class="section">
+        <button class="btn btn-secondary" onclick="showHome()">← Volver al inicio</button>
+        <h3>Nuevo Registro - Territorio</h3>
+
+        <div class="form-group">
+            <label for="terr-select">Seleccione el Territorio:</label>
+            <select id="terr-select"></select>
+        </div>
+
+        <div class="form-group">
+            <label for="terr-ubicacion">Dirección, teléfono o enlace de ubicación:</label>
+            <input type="text" id="terr-ubicacion" placeholder="Pega aquí una dirección o enlace de ubicación">
+            <button type="button" class="btn btn-search-maps" onclick="buscarEnMaps('terr-ubicacion')">
+                🗺️ Buscar en Google Maps
+            </button>
+        </div>
+
+        <div class="form-group">
+            <label for="terr-asignado">Asignado a:</label>
+            <input type="text" id="terr-asignado" placeholder="Nombre del publicador">
+        </div>
+
+        <div class="form-group">
+            <label for="terr-asignado-por">Asignado por (Obligatorio):</label>
+            <input type="text" id="terr-asignado-por" placeholder="Tu nombre (quien envía la asignación)">
+        </div>
+
+        <div class="form-group">
+            <label for="terr-fecha">Fecha:</label>
+            <input type="date" id="terr-fecha">
+        </div>
+
+        <button class="btn btn-primary" onclick="guardarRegistro('Territorio')">Guardar y Enviar Dirección</button>
+
+        <h3 style="margin-top: 24px;">Direcciones Guardadas:</h3>
+        <div id="lista-territorios"></div>
+    </div>
+    <!-- SECCIÓN MERCADOS -->
+    <div id="mercados-sec" class="section">
+        <button class="btn btn-secondary" onclick="showHome()">← Volver al inicio</button>
+        <h3>Nuevo Registro - Mercado</h3>
+
+        <div class="form-group">
+            <label for="mercado-select">Seleccione el Mercado (Ciudad Capital):</label>
+            <select id="mercado-select" onchange="seleccionarMercadoLista()">
+                <option value="">-- Seleccione de la lista o escríbalo abajo --</option>
+                <option value="Mercado Central (Zona 1)">Mercado Central (Zona 1)</option>
+                <option value="Mercado Colón (Zona 1)">Mercado Colón (Zona 1)</option>
+                <option value="Mercado Sur 2 (Zona 1)">Mercado Sur 2 (Zona 1)</option>
+                <option value="Mercado El Guarda (Zona 11)">Mercado El Guarda (Zona 11)</option>
+                <option value="Mercado La Terminal (Zona 4)">Mercado La Terminal (Zona 4)</option>
+                <option value="Mercado La Palmita (Zona 5)">Mercado La Palmita (Zona 5)</option>
+                <option value="Mercado San Martín (Zona 6)">Mercado San Martín (Zona 6)</option>
+                <option value="Mercado La Parroquia (Zona 6)">Mercado La Parroquia (Zona 6)</option>
+                <option value="Mercado El Gallito (Zona 3)">Mercado El Gallito (Zona 3)</option>
+                <option value="Mercado Cervantes (Zona 3)">Mercado Cervantes (Zona 3)</option>
+                <option value="Mercado La Reformita (Zona 12)">Mercado La Reformita (Zona 12)</option>
+                <option value="Mercado Santa Fe (Zona 13)">Mercado Santa Fe (Zona 13)</option>
+                <option value="Mercado La Florida (Zona 19)">Mercado La Florida (Zona 19)</option>
+                <option value="Mercado El Tierrero (Zona 18)">Mercado El Tierrero (Zona 18)</option>
+                <option value="Mercado Atlántida (Zona 18)">Mercado Atlántida (Zona 18)</option>
+                <option value="Mercado Bethania (Zona 7)">Mercado Bethania (Zona 7)</option>
+                <option value="Mercado Roosevelt (Zona 11)">Mercado Roosevelt (Zona 11)</option>
+                <option value="Mercado Cantonal (Zona 21)">Mercado Cantonal (Zona 21)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="merc-nombre-texto">Nombre del Mercado:</label>
+            <input type="text" id="merc-nombre-texto" placeholder="Escribe o selecciona el nombre del mercado">
+            <button type="button" class="btn btn-search-maps" onclick="buscarEnMaps('merc-nombre-texto')">
+                🗺️ Buscar mercado en Google Maps
+            </button>
+        </div>
+
+        <div class="form-group">
+            <label for="merc-ubicacion">Ubicación / Local / Teléfono o Maps:</label>
+            <input type="text" id="merc-ubicacion" placeholder="Ej. Entrada principal, Local 45, teléfono o enlace">
+        </div>
+
+        <div class="form-group">
+            <label for="merc-asignado">Asignado a:</label>
+            <input type="text" id="merc-asignado" placeholder="Nombre del publicador">
+        </div>
+
+        <div class="form-group">
+            <label for="merc-asignado-por">Asignado por (Obligatorio):</label>
+            <input type="text" id="merc-asignado-por" placeholder="Tu nombre (quien envía la asignación)">
+        </div>
+
+        <div class="form-group">
+            <label for="merc-fecha">Fecha:</label>
+            <input type="date" id="merc-fecha">
+        </div>
+
+        <button class="btn btn-primary" onclick="guardarRegistro('Mercado')">Guardar y Enviar Registro</button>
+
+        <h3 style="margin-top: 24px;">Registros Guardados:</h3>
+        <div id="lista-mercados"></div>
+    </div>
+
+    <!-- ÚLTIMO RECUADRO: RECEPCIÓN DESDE CENSO KAQCHIKEL -->
+    <div class="censo-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="margin:0; color:#1e3a8a;">📥 Direcciones Recibidas del Censo</h3>
+            <button type="button" class="btn" style="background:#dbeafe; color:#1e40af; padding:6px 10px; font-size:0.8rem;" onclick="cargarBuzonCenso()">🔄 Actualizar</button>
+        </div>
+        <p style="font-size:0.85rem; color:#4b5563; margin-bottom:12px;">Cada registro muestra quién lo envió. Para asignarlo individualmente a un publicador, escribe obligatoriamente tu nombre en <strong>"Asignado por"</strong>:</p>
+        <div id="lista-censo-recibidos"><p style="text-align:center; color:#6b7280; font-size:0.9rem;">Cargando registros del censo...</p></div>
+    </div>
+</div>
+
+<!-- MODAL EDITAR REGISTRO -->
+<div id="edit-modal" class="modal">
+    <div class="modal-content">
+        <h3>✏ Editar Registro</h3>
+        <input type="hidden" id="edit-id">
+        <div class="form-group">
+            <label for="edit-nombre">Territorio / Mercado:</label>
+            <input type="text" id="edit-nombre">
+        </div>
+        <div class="form-group">
+            <label for="edit-ubicacion">Dirección, teléfono o enlace de ubicación:</label>
+            <input type="text" id="edit-ubicacion">
+        </div>
+        <div class="form-group">
+            <label for="edit-asignado">Asignado a:</label>
+            <input type="text" id="edit-asignado">
+        </div>
+        <div class="form-group">
+            <label for="edit-asignado-por">Asignado por (Obligatorio):</label>
+            <input type="text" id="edit-asignado-por">
+        </div>
+        <div class="form-group">
+            <label for="edit-fecha">Fecha:</label>
+            <input type="date" id="edit-fecha">
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" style="margin-bottom:0;" onclick="cerrarModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="guardarEdicion()">Guardar Cambios</button>
+        </div>
+    </div>
+</div>
+<script>
+
+    const FIREBASE_URL = "https://predicacion--kaqchikel-default-rtdb.firebaseio.com/";
+    const terrSelect = document.getElementById('terr-select');
+    for (let i = 1; i <= 19; i++) {
+        let opt = document.createElement('option');
+        opt.value = 'Territorio #' + i;
+        opt.textContent = 'Territorio #' + i;
+        terrSelect.appendChild(opt);
+    }
+
+    const hoy = new Date().toISOString().split('T')[0];
+    document.getElementById('terr-fecha').value = hoy;
+    document.getElementById('merc-fecha').value = hoy;
+
+    function showSection(id) {
+        document.getElementById('home-menu').style.display = 'none';
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        renderizarRegistros();
+    }
+
+    function showHome() {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById('home-menu').style.display = 'block';
+    }
+
+    function seleccionarMercadoLista() {
+        const select = document.getElementById('mercado-select');
+        if (select.value) {
+            document.getElementById('merc-nombre-texto').value = select.value;
+        }
+    }
+
+    function extraerUrl(texto) {
+        if (!texto) return null;
+        const match = texto.match(/(https?:\/\/[^\s]+)/);
+        return match ? match[0] : null;
+    }
+
+    function buscarEnMaps(inputId) {
+        const valor = document.getElementById(inputId).value.trim();
+        if (!valor) {
+            alert("Por favor escribe o pega primero la dirección o el nombre del mercado.");
+            return;
+        }
+        const urlDirecta = extraerUrl(valor);
+                const urlMaps = urlDirecta
+            ? urlDirecta
+            : "geo:0,0?q=" + encodeURIComponent(valor + ", Ciudad de Guatemala");
+        window.location.href = urlMaps;
+
+    }
+
+    let registros = JSON.parse(localStorage.getItem('predicacion_registros')) || [];
+
+    async function enviarAPublicadorNube(datosAsignacion) {
+        if (!FIREBASE_URL || FIREBASE_URL === "TU_URL_DE_FIREBASE") {
+            alert("⚠️ Configura primero tu enlace de Firebase en el código.");
+            return false;
+        }
+        try {
+            const res = await fetch(FIREBASE_URL + "/asignaciones_publicadores.json", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(datosAsignacion)
+            });
+            return res.ok;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    async function guardarRegistro(tipo) {
+        let nombre, ubicacion, asignado, asignadoPor, fecha;
+
+        if (tipo === 'Territorio') {
+            nombre = document.getElementById('terr-select').value;
+            ubicacion = document.getElementById('terr-ubicacion').value.trim();
+            asignado = document.getElementById('terr-asignado').value.trim();
+            asignadoPor = document.getElementById('terr-asignado-por').value.trim();
+            fecha = document.getElementById('terr-fecha').value;
+
+            if (!ubicacion) {
+                return alert("Por favor ingresa la dirección, teléfono o enlace de ubicación.");
+            }
+        } else {
+            nombre = document.getElementById('merc-nombre-texto').value.trim();
+            if (!nombre) {
+                return alert("Por favor selecciona o escribe el nombre del mercado.");
+            }
+            ubicacion = document.getElementById('merc-ubicacion').value.trim();
+            asignado = document.getElementById('merc-asignado').value.trim();
+            asignadoPor = document.getElementById('merc-asignado-por').value.trim();
+            fecha = document.getElementById('merc-fecha').value;
+        }
+
+        if (!asignado) {
+            return alert("Por favor indica a quién está asignado.");
+        }
+        if (!asignadoPor) {
+            return alert("⚠️ El campo 'Asignado por' es obligatorio. Escribe tu nombre.");
+        }
+
+        const nuevo = {
+            id: Date.now(),
+            tipo: tipo,
+            nombre: nombre,
+            ubicacion: ubicacion || 'Sin detalles adicionales',
+            asignado: asignado,
+            asignadoPor: asignadoPor,
+            fecha: fecha
+        };
+
+        const enviadoNube = await enviarAPublicadorNube({
+            nombrePersona: nombre,
+            direccion: ubicacion || nombre,
+            mapLink: extraerUrl(ubicacion) || "",
+            publicacion: "",
+            observaciones: "Asignación de " + tipo + " (" + nombre + ") - Fecha: " + fecha,
+            asignadoA: asignado,
+            asignadoPor: asignadoPor,
+            fechaEnvio: fecha
+        });
+
+        registros.unshift(nuevo);
+        localStorage.setItem('predicacion_registros', JSON.stringify(registros));
+
+        if (tipo === 'Territorio') {
+            document.getElementById('terr-ubicacion').value = '';
+            document.getElementById('terr-asignado').value = '';
+        } else {
+            document.getElementById('mercado-select').value = '';
+            document.getElementById('merc-nombre-texto').value = '';
+            document.getElementById('merc-ubicacion').value = '';
+            document.getElementById('merc-asignado').value = '';
+        }
+
+        renderizarRegistros();
+        if (enviadoNube) {
+            alert("✅ Guardado y enviado automáticamente a " + asignado + " (Asignado por: " + asignadoPor + ").");
+        }
+    }
+    function renderizarRegistros() {
+        const listaTerr = document.getElementById('lista-territorios');
+        const listaMerc = document.getElementById('lista-mercados');
+        listaTerr.innerHTML = '';
+        listaMerc.innerHTML = '';
+
+        registros.forEach(function(reg) {
+            const urlDetectada = extraerUrl(reg.ubicacion);
+            let linkMaps = '';
+
+            if (urlDetectada) {
+                linkMaps = urlDetectada;
+                        } else if (reg.tipo === 'Territorio') {
+                linkMaps = "geo:0,0?q=" + encodeURIComponent(reg.ubicacion + ", Ciudad de Guatemala");
+                   } else {
+                linkMaps = "geo:0,0?q=" + encodeURIComponent(reg.nombre + ", Ciudad de Guatemala");
+
+
+            }
+
+            const mensajeWA = "📋 *Asignación de Predicación*\n" +
+                "📍 *Lugar:* " + reg.nombre + "\n" +
+                "👤 *Asignado a:* " + reg.asignado + "\n" +
+                "✍️ *Asignado por:* " + (reg.asignadoPor || 'N/A') + "\n" +
+                "📅 *Fecha:* " + reg.fecha + "\n" +
+                "🏠 *Ubicación / Detalles:* " + reg.ubicacion + "\n" +
+                "🗺️ *Ver en Google Maps:* " + linkMaps;
+            const urlWA = "https://wa.me" + "/?text=" + encodeURIComponent(mensajeWA);
+
+
+
+            const html = '<div class="record-item">' +
+                '<div class="record-header">' + reg.nombre + '</div>' +
+                '<div class="record-sub"><strong>Asignado a:</strong> ' + reg.asignado + ' | <strong>Asignado por:</strong> ' + (reg.asignadoPor || 'N/A') + '</div>' +
+                '<div class="record-sub"><strong>Fecha:</strong> ' + reg.fecha + ' | <strong>Ubicación:</strong> ' + reg.ubicacion + '</div>' +
+                '<div class="record-actions">' +
+                '<a href="' + linkMaps + '" target="_blank" class="btn btn-maps">🗺️ Ver en Maps</a>' +
+                '<a href="' + urlWA + '" target="_blank" class="btn btn-whatsapp">📲 WhatsApp</a>' +
+                '<button class="btn btn-edit" onclick="abrirEditar(' + reg.id + ')">✏ Editar</button>' +
+                '<button class="btn btn-delete" onclick="eliminarRegistro(' + reg.id + ')">🗑</button>' +
+                '</div>' +
+                '</div>';
+
+            if (reg.tipo === 'Territorio') {
+                listaTerr.innerHTML += html;
+            } else {
+                listaMerc.innerHTML += html;
+            }
+        });
+    }
+
+    // --- RECEPCIÓN Y ASIGNACIÓN INDIVIDUAL DE REGISTROS DEL CENSO ---
+    let buzonCensoData = {};
+
+    async function cargarBuzonCenso() {
+        const cont = document.getElementById('lista-censo-recibidos');
+if (!FIREBASE_URL || FIREBASE_URL === "TU_URL_DE_FIREBASE") {
+
+            cont.innerHTML = "<p style='color:#dc2626; font-size:0.85rem;'>Configura tu URL de Firebase en el código para recibir datos del Censo.</p>";
+            return;
+        }
+        try {
+            const res = await fetch(FIREBASE_URL + "/buzon_censo.json");
+            const data = await res.json();
+            buzonCensoData = data || {};
+            const keys = Object.keys(buzonCensoData);
+            if (!keys.length) {
+                cont.innerHTML = "<p style='text-align:center; color:#6b7280; font-size:0.9rem;'>No hay direcciones pendientes enviadas desde el Censo.</p>";
+                return;
+            }
+            cont.innerHTML = keys.reverse().map(function(key) {
+                const r = buzonCensoData[key];
+                const mapBtn = r.ubi ? "<a href='" + r.ubi + "' target='_blank' class='btn btn-maps' style='margin-top:6px;'>📍 Ver Ubicación</a>" : "";
+                const telTxt = (r.tel && r.tel !== 'N/A') ? "<div class='record-sub'><strong>Tel:</strong> " + r.tel + "</div>" : "";
+                const pubTxt = (r.pub && r.pub !== 'Ninguna') ? "<div class='record-sub'><strong>Publicación:</strong> " + r.pub + "</div>" : "";
+
+                return "<div class='record-item' style='border-left: 4px solid #2563eb;'>" +
+                    "<span class='badge-sender'>📤 Enviado por: " + (r.enviadoPor || 'No especificado') + "</span>" +
+                    "<div class='record-header'>" + (r.nom || 'Sin nombre') + " (" + (r.id_k || 'Kaqchikel') + ")</div>" +
+                    "<div class='record-sub'><strong>Ubicación:</strong> " + (r.dep || '') + ", " + (r.mun || '') + " - " + (r.dir || '') + "</div>" +
+                    telTxt + pubTxt + mapBtn +
+                    "<div class='assign-panel'>" +
+                        "<div class='form-group' style='margin-bottom:8px;'>" +
+                            "<label style='font-size:0.82rem;'>Asignado a (Publicador que recibirá):</label>" +
+                            "<input type='text' id='dest_" + key + "' placeholder='Nombre del publicador'>" +
+                        "</div>" +
+                        "<div class='form-group' style='margin-bottom:8px;'>" +
+                            "<label style='font-size:0.82rem; color:#1e40af;'>Asignado por (Obligatorio):</label>" +
+                            "<input type='text' id='rem_" + key + "' placeholder='Tu nombre (quien asigna)'>" +
+                        "</div>" +
+                        "<button type='button' class='btn btn-cloud' onclick=\"enviarCensoIndividual('" + key + "')\">🚀 Enviar a Informe de Predicación</button>" +
+                    "</div>" +
+                "</div>";
+            }).join('');
+        } catch (e) {
+            cont.innerHTML = "<p style='color:#dc2626;'>Error de conexión al cargar datos del censo.</p>";
+        }
+    }
+
+    async function enviarCensoIndividual(firebaseKey) {
+        const r = buzonCensoData[firebaseKey];
+        if (!r) return;
+        const asignadoA = document.getElementById("dest_" + firebaseKey).value.trim();
+        const asignadoPor = document.getElementById("rem_" + firebaseKey).value.trim();
+
+        if (!asignadoA) return alert("⚠️ Escribe el nombre del publicador en 'Asignado a'.");
+        if (!asignadoPor) return alert("⚠️ El campo 'Asignado por' es obligatorio. Escribe tu nombre.");
+
+        const payload = {
+            nombrePersona: r.nom || 'Sin nombre',
+            direccion: (r.dep || '') + ", " + (r.mun || '') + " - " + (r.dir || ''),
+            mapLink: r.ubi || '',
+            publicacion: r.pub !== 'Ninguna' ? r.pub : '',
+            observaciones: "Censo " + (r.id_k || '') + " | Tel: " + (r.tel || 'N/A') + " | Enviado a censo por: " + (r.enviadoPor || 'N/A'),
+            asignadoA: asignadoA,
+            asignadoPor: asignadoPor,
+            fechaEnvio: hoy
+        };
+
+        const ok = await enviarAPublicadorNube(payload);
+        if (ok) {
+            await fetch(FIREBASE_URL + "/buzon_censo/" + firebaseKey + ".json", { method: 'DELETE' });
+            alert("✅ Enviado automáticamente a " + asignadoA + " (Asignado por: " + asignadoPor + ").");
+            cargarBuzonCenso();
+        } else {
+            alert("❌ Error al enviar. Verifica tu conexión o URL de Firebase.");
+        }
+    }
+
+    function eliminarRegistro(id) {
+        if (confirm("¿Seguro que deseas eliminar este registro?")) {
+            registros = registros.filter(r => r.id !== id);
+            localStorage.setItem('predicacion_registros', JSON.stringify(registros));
+            renderizarRegistros();
+        }
+    }
+
+    function abrirEditar(id) {
+        const reg = registros.find(r => r.id === id);
+        if (!reg) return;
+        document.getElementById('edit-id').value = reg.id;
+        document.getElementById('edit-nombre').value = reg.nombre;
+        document.getElementById('edit-ubicacion').value = reg.ubicacion;
+        document.getElementById('edit-asignado').value = reg.asignado;
+        document.getElementById('edit-asignado-por').value = reg.asignadoPor || '';
+        document.getElementById('edit-fecha').value = reg.fecha;
+        document.getElementById('edit-modal').classList.add('active');
+    }
+
+    function cerrarModal() {
+        document.getElementById('edit-modal').classList.remove('active');
+    }
+
+    function guardarEdicion() {
+        const id = Number(document.getElementById('edit-id').value);
+        const index = registros.findIndex(r => r.id === id);
+        if (index !== -1) {
+            const ap = document.getElementById('edit-asignado-por').value.trim();
+            if (!ap) return alert("El campo 'Asignado por' es obligatorio.");
+            registros[index].nombre = document.getElementById('edit-nombre').value;
+            registros[index].ubicacion = document.getElementById('edit-ubicacion').value;
+            registros[index].asignado = document.getElementById('edit-asignado').value;
+            registros[index].asignadoPor = ap;
+            registros[index].fecha = document.getElementById('edit-fecha').value;
+            localStorage.setItem('predicacion_registros', JSON.stringify(registros));
+            renderizarRegistros();
+            cerrarModal();
+        }
+    }
+
+    renderizarRegistros();
+    cargarBuzonCenso();
+</script>
+
+</body>
+</html>
