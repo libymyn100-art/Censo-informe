@@ -807,7 +807,8 @@
                 "📅 *Fecha:* " + reg.fecha + "\n" +
                 "🏠 *Ubicación / Detalles:* " + reg.ubicacion + "\n" +
                 "🗺️ *Ver en Google Maps:* " + linkMaps;
-            const urlWA = "https://wa.me" + encodeURIComponent(mensajeWA);
+                        const urlWA = "https://wa.me" + "/?text=" + encodeURIComponent(mensajeWA);
+
 
             const btnEnviarNube = !reg.enviado
                 ? '<button class="btn btn-send-sm" onclick="enviarRegistroGuardado(' + reg.id + ')">🚀 Enviar a Nube</button>'
