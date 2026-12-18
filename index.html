@@ -211,6 +211,11 @@
       <input type="checkbox" id="revisitaHecha">
       <span>✅ Revisita hecha</span>
     </label>
+   
+    <label for="censoFotoInput">📸 Foto de la casa o referencia (Opcional)</label>
+    <input type="file" id="censoFotoInput" accept="image/*" capture="environment" onchange="procesarFotoCenso(this)" style="padding:8px; background:#f8fafc; border:1px dashed #2563eb; border-radius:8px; width:100%;">
+    <input type="hidden" id="censoFotoData">
+    <div id="censoFotoPreview" style="margin-top:8px; text-align:center;"></div>
 
     <label for="nombre">Nombre (Opcional)</label>
     <input type="text" id="nombre" placeholder="Ej. Juan Pérez">
@@ -519,6 +524,13 @@
           <div><label>Fecha de visita</label><input type="date" id="visDate" /></div>
           <div><label>Nombre de la persona</label><input type="text" id="visNombre" placeholder="Ej. Juan Pérez" /></div>
         </div>
+               <div class="form-group">
+          <label>📸 Foto de la casa o referencia (Opcional)</label>
+          <input type="file" id="visFotoInput" accept="image/*" capture="environment" onchange="procesarFotoVisita(this)" style="padding:8px; background:#f8fafc; border:1.5px dashed #0284c7; border-radius:12px; width:100%;">
+          <input type="hidden" id="visFotoData">
+          <div id="visFotoPreview" style="margin-top:8px; text-align:center;"></div>
+        </div>
+
         <div class="form-group"><label>Dirección o referencia</label><input type="text" id="visDireccion" placeholder="Ej. Casa portón verde, 3a calle" /></div>
         <div class="form-group">
           <label>Ubicación de Google Maps (enlace o coordenadas)</label>
@@ -801,6 +813,7 @@ function limpiarCampos() {
   for (var i = 0; i < checks.length; i++) {
     checks[i].checked = false;
   }
+ quitarFotoCenso();
 }
 
 function cancelarEdicion() { limpiarCampos(); }
@@ -904,7 +917,8 @@ function guardar() {
     ubi: ubiLimpia,
     sex: getRadio("sexo"),
     eda: getRadio("edad"),
-    pub: entregadas.length ? entregadas.join(" | ") : "Ninguna"
+    pub: entregadas.length ? entregadas.join(" | ") : "Ninguna",
+   foto: document.getElementById("censoFotoData").value || ""
   };
 
   if (editandoIndice >= 0) {
@@ -1075,7 +1089,8 @@ function pintarLista() {
       merTerTxt + telTxt + "<br>" +
       r.id_k + " | " + r.sex + ", " + r.eda + "<br>" +
       "Originario de: " + r.dep + ", " + r.mun + " - " + r.dir +
-      filaLinks + "<br>Pubs: " + r.pub +
+      filaLinks + "<br>Pubs: " + r.pub + (r.foto ? "<br><img src='" + r.foto + "' style='max-width:100%; max-height:150px; border-radius:8px; margin-top:6px;'>" : "") +
+
       "<div class='c-acciones-item'>" +
         "<button type='button' class='c-btn-mini c-wa' onclick='enviarIndividualWA(" + i + ")'>📲 WhatsApp</button>" +
         "<button type='button' class='c-btn-mini c-gris' onclick='copiarIndividualCodigo(" + i + ")'>📤 Datos App</button>" +
@@ -1773,7 +1788,59 @@ if ("Notification" in window && Notification.permission === "default") {
   Notification.requestPermission();
 }
 setInterval(vigilarNuevasAsignaciones, 15000);
- 
+ // --- COMPRESIÓN Y GESTIÓN DE FOTOS ---
+function comprimirImagen(file, callback) {
+  if (!file) return callback("");
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const maxAncho = 500;
+      const escala = img.width > maxAncho ? (maxAncho / img.width) : 1;
+      canvas.width = img.width * escala;
+      canvas.height = img.height * escala;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      callback(canvas.toDataURL('image/jpeg', 0.65));
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function procesarFotoCenso(input) {
+  if (!input.files || !input.files[0]) return;
+  comprimirImagen(input.files[0], function(base64) {
+    document.getElementById('censoFotoData').value = base64;
+    document.getElementById('censoFotoPreview').innerHTML = base64
+      ? `<img src="${base64}" style="max-width:100%; max-height:160px; border-radius:8px; border:1px solid #94a3b8;"><br><button type="button" onclick="quitarFotoCenso()" style="margin-top:4px; background:#dc2626; color:white; border:none; padding:4px 10px; border-radius:6px; font-size:0.8rem;">🗑 Quitar foto</button>`
+      : '';
+  });
+}
+
+function quitarFotoCenso() {
+  document.getElementById('censoFotoInput').value = '';
+  document.getElementById('censoFotoData').value = '';
+  document.getElementById('censoFotoPreview').innerHTML = '';
+}
+
+function procesarFotoVisita(input) {
+  if (!input.files || !input.files[0]) return;
+  comprimirImagen(input.files[0], function(base64) {
+    document.getElementById('visFotoData').value = base64;
+    document.getElementById('visFotoPreview').innerHTML = base64
+      ? `<img src="${base64}" style="max-width:100%; max-height:160px; border-radius:10px; border:1px solid #bae6fd;"><br><button type="button" onclick="quitarFotoVisita()" style="margin-top:4px; background:#dc2626; color:white; border:none; padding:4px 10px; border-radius:6px; font-size:0.8rem;">🗑 Quitar foto</button>`
+      : '';
+  });
+}
+
+function quitarFotoVisita() {
+  document.getElementById('visFotoInput').value = '';
+  document.getElementById('visFotoData').value = '';
+  document.getElementById('visFotoPreview').innerHTML = '';
+}
+
 </script>
 </body>
 </html>
