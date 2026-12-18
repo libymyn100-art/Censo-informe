@@ -1720,6 +1720,57 @@ window.onload = function() {
   attachHorizontalSwipe('swipeBoxInforme');
   onDateOrShiftChange(); renderLogs(); renderVisits(); syncCoursesCountFromVisits(); recalculateTotalHours(); drawReportCanvas(); startMasterAlarmWatcher();
 };
+// --- VIGILANTE AUTOMÁTICO DE NUEVAS ASIGNACIONES ---
+let idsAsignacionesVistas = new Set();
+let primeraCargaNube = true;
+
+async function vigilarNuevasAsignaciones() {
+  const miNombre = (document.getElementById('filtroNombrePublicador').value || state.nombre || "").trim().toLowerCase();
+  if (!miNombre || !FIREBASE_URL || FIREBASE_URL === "TU_URL_DE_FIREBASE") return;
+  try {
+    const res = await fetch(FIREBASE_URL + "/asignaciones_publicadores.json");
+    const data = await res.json();
+    if (!data) return;
+    const mias = Object.keys(data)
+      .map(k => Object.assign({ firebaseKey: k }, data[k]))
+      .filter(a => (a.asignadoA || "").trim().toLowerCase() === miNombre);
+
+    let hayNueva = false;
+    let ultimaAsignacion = null;
+    mias.forEach(a => {
+      if (!idsAsignacionesVistas.has(a.firebaseKey)) {
+        idsAsignacionesVistas.add(a.firebaseKey);
+        if (!primeraCargaNube) {
+          hayNueva = true;
+          ultimaAsignacion = a;
+        }
+      }
+    });
+    primeraCargaNube = false;
+
+    if (hayNueva && ultimaAsignacion) {
+      asignacionesNubeCache = mias;
+      filtrarAsignacionesLocal();
+      showAlarmPopup(
+        '📩 ¡Nueva Dirección Asignada!',
+        `Te asignaron a ${ultimaAsignacion.nombrePersona || 'una persona'} (Asignado por: ${ultimaAsignacion.asignadoPor || 'Encargado'}).`,
+        'Ver asignación',
+        'revisitas'
+      );
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("📩 Nueva Dirección Asignada", {
+          body: `${ultimaAsignacion.nombrePersona || 'Dirección'} - Asignado por: ${ultimaAsignacion.asignadoPor || ''}`
+        });
+      }
+    }
+  } catch (e) {}
+}
+
+if ("Notification" in window && Notification.permission === "default") {
+  Notification.requestPermission();
+}
+setInterval(vigilarNuevasAsignaciones, 15000);
+ 
 </script>
 </body>
 </html>
