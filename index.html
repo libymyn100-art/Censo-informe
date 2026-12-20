@@ -178,11 +178,6 @@
       </div>
     </div>
 
-        <label for="territorio">Territorio #</label>
-        <input type="text" id="territorio" placeholder="Ej. 15">
-      </div>
-    </div>
-
     <label>Idioma Kaqchikel</label>
     <div class="c-grupo">
       <label class="c-radio-label"><input type="radio" name="idioma" value="Kaqchikel Occidental" checked>Occidental</label>
@@ -298,21 +293,8 @@
     <h2>📥 Cargar Datos recibidos</h2>
     <textarea id="txtImportar" rows="3" placeholder="Pega aquí el código recibido de otra persona..."></textarea>
     <button type="button" class="c-btn c-azul" onclick="pegarCodigo()">✅ Agregar a mi lista (sin duplicar)</button>
-       <div class="c-grid-mercado">
-      <div>
-        <label for="mercado">Mercado (Elige o edita)</label>
-        <div style="display:flex; gap:5px;">
-          <input type="text" id="mercado" placeholder="Elige o escribe..." style="flex:1;">
-          <button type="button" onclick="abrirModalMercados()" style="background:#0284c7; color:white; border:none; border-radius:8px; padding:0 12px; font-weight:bold; font-size:0.9rem; cursor:pointer; white-space:nowrap;">📋 Lista</button>
-        </div>
-      </div>
-      <div>
-        <label for="territorio">Territorio #</label>
-        <input type="text" id="territorio" placeholder="Ej. 15">
-      </div>
-    </div>
-
   </div>
+
 </div>
 <!-- MÓDULO 2: INFORME DE PREDICACIÓN -->
 <div id="modulo-predicacion" style="display:none;">
@@ -2057,6 +2039,8 @@ function seleccionarMercado(nombreMercado) {
   document.getElementById("mercado").value = nombreMercado;
   cerrarModalMercados();
 }
+</script>
+
   <!-- MODAL VERTICAL DE MERCADOS DE GUATEMALA -->
   <div id="modalMercados" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.85); z-index:9999; align-items:center; justify-content:center; padding:16px;">
     <div style="background:#ffffff; border-radius:16px; width:100%; max-width:420px; max-height:82vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 10px 25px rgba(0,0,0,0.3);">
@@ -2070,6 +2054,6 @@ function seleccionarMercado(nombreMercado) {
       <div id="contenedorOpcionesMercados" style="overflow-y:auto; padding:8px 14px; flex:1;"></div>
     </div>
   </div>
-</script>
+
 </body>
 </html>
