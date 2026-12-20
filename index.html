@@ -3,9 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0369a1">
+<meta name="description" content="Servicio del Campo - Censo e Informe">
+<link rel="manifest" href="manifest.json">
 <title>Servicio del Campo - Censo e Informe</title>
-<link rel="icon" type="image/png" href="icono-app.png">
-<link rel="apple-touch-icon" href="icono-app.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #eef2f6; color: #0f172a; }
@@ -280,7 +283,6 @@
       <button type="button" class="c-btn c-nube" style="margin-top:0;" onclick="enviarSeleccionadosAsignacion()">🚀 Enviar Seleccionados a Asignación</button>
       <div class="c-grid-2">
         <button type="button" class="c-btn c-wa" style="margin-top:8px; padding:10px; font-size:0.9rem;" onclick="enviarSeleccionadosWA()">📲 WhatsApp (Sel.)</button>
-        <button type="button" class="c-btn c-gris" style="margin-top:8px; padding:10px; font-size:0.9rem;" onclick="copiarSeleccionadosCodigo()">📤 Datos App (Sel.)</button>
       </div>
     </div>
 
@@ -979,26 +981,12 @@ function enviarIndividualWA(idx) {
   window.location.href = "whatsapp://send?text=" + encodeURIComponent(texto);
 }
 
-function copiarIndividualCodigo(idx) {
-  var r = listaDatos[idx];
-  if (!r) return;
-  copiarAlPortapapeles(JSON.stringify([r]), "✅ Código de " + r.nom + " copiado.");
-}
-
 function enviarSeleccionadosWA() {
   var indices = obtenerIndicesSeleccionados();
   if (!indices.length) { alert("Marca primero la casilla de los registros que deseas enviar."); return; }
   var texto = "*INFORME DE CENSO - KAQCHIKEL*\nRegistros enviados: " + indices.length + "\n\n";
   for (var i = 0; i < indices.length; i++) { texto += formatearRegistroWA(listaDatos[indices[i]], i + 1) + "\n"; }
   window.location.href = "whatsapp://send?text=" + encodeURIComponent(texto);
-}
-
-function copiarSeleccionadosCodigo() {
-  var indices = obtenerIndicesSeleccionados();
-  if (!indices.length) { alert("Marca primero la casilla de los registros que deseas compartir."); return; }
-  var seleccionados = [];
-  for (var i = 0; i < indices.length; i++) { seleccionados.push(listaDatos[indices[i]]); }
-  copiarAlPortapapeles(JSON.stringify(seleccionados), "✅ Código de " + seleccionados.length + " registro(s) copiado.");
 }
 
 function copiarAlPortapapeles(texto, mensajeOk) {
@@ -1047,7 +1035,6 @@ function pintarLista() {
       filaLinks + "<br>Pubs: " + r.pub + (r.foto ? "<br><img src='" + r.foto + "' style='max-width:100%; max-height:150px; border-radius:8px; margin-top:6px;'>" : "") +
       "<div class='c-acciones-item'>" +
         "<button type='button' class='c-btn-mini c-wa' onclick='enviarIndividualWA(" + i + ")'>📲 WhatsApp</button>" +
-        "<button type='button' class='c-btn-mini c-gris' onclick='copiarIndividualCodigo(" + i + ")'>📤 Datos App</button>" +
         "<button type='button' class='c-btn-mini c-naranja' onclick='editarPorIndice(" + i + ")'>✏️ Editar</button>" +
         "<button type='button' class='c-btn-mini c-rojo' onclick='borrarPorIndice(" + i + ")'>🗑 Eliminar</button>" +
       "</div>" +
@@ -1846,6 +1833,16 @@ if ("Notification" in window && Notification.permission === "default") {
   Notification.requestPermission();
 }
 setInterval(vigilarNuevasAsignaciones, 15000);
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./service-worker.js').catch(function (err) {
+      console.warn('No se pudo registrar el service worker:', err);
+    });
+  });
+}
 </script>
 </body>
 </html>
