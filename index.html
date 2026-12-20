@@ -3,12 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0369a1">
-<meta name="description" content="Servicio del Campo - Censo e Informe">
-<link rel="manifest" href="manifest.json">
 <title>Servicio del Campo - Censo e Informe</title>
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icono-app.png">
+<link rel="apple-touch-icon" href="icono-app.png">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #eef2f6; color: #0f172a; }
@@ -168,10 +165,33 @@
     <label for="fechaVisita">Fecha de Visita</label>
     <input type="date" id="fechaVisita">
 
-    <div class="c-grid-mercado">
+     <div class="c-grid-mercado">
       <div>
-        <label for="mercado">Mercado (Opcional)</label>
-        <input type="text" id="mercado" placeholder="Ej. La Terminal, El Guarda...">
+        <label for="mercado">Mercado (Elige o escribe/edita)</label>
+        <input type="text" id="mercado" list="listaMercadosGT" placeholder="Selecciona o escribe..." autocomplete="off">
+        <datalist id="listaMercadosGT">
+          <option value="La Terminal (Zona 4)">
+          <option value="El Guarda (Zona 11)">
+          <option value="Mercado Central (Zona 1)">
+          <option value="La Placita Quemada (Zona 1)">
+          <option value="Mercado Colón (Zona 1)">
+          <option value="Mercado Sur 2 (Zona 1)">
+          <option value="Mercado San Martín (Zona 6)">
+          <option value="Mercado La Parroquia (Zona 6)">
+          <option value="Mercado El Gallito (Zona 3)">
+          <option value="Mercado Cervantes (Zona 3)">
+          <option value="Mercado La Palmita (Zona 5)">
+          <option value="Mercado Saravia (Zona 5)">
+          <option value="Mercado La Presidenta (Zona 2)">
+          <option value="Mercado Roosevelt (Zona 11)">
+          <option value="Mercado El Trébol (Zona 12)">
+          <option value="Mercado La Reformita (Zona 12)">
+          <option value="Mercado La Florida (Zona 19)">
+          <option value="Mercado El Milagro (Mixco)">
+          <option value="Mercado Central de Mixco">
+          <option value="Mercado Villa Nueva">
+          <option value="CENMA (Central de Mayoreo)">
+        </datalist>
       </div>
       <div>
         <label for="territorio">Territorio #</label>
@@ -283,6 +303,7 @@
       <button type="button" class="c-btn c-nube" style="margin-top:0;" onclick="enviarSeleccionadosAsignacion()">🚀 Enviar Seleccionados a Asignación</button>
       <div class="c-grid-2">
         <button type="button" class="c-btn c-wa" style="margin-top:8px; padding:10px; font-size:0.9rem;" onclick="enviarSeleccionadosWA()">📲 WhatsApp (Sel.)</button>
+        <button type="button" class="c-btn c-gris" style="margin-top:8px; padding:10px; font-size:0.9rem;" onclick="copiarSeleccionadosCodigo()">📤 Datos App (Sel.)</button>
       </div>
     </div>
 
@@ -390,6 +411,21 @@
           </div>
         </div>
         <div class="form-group"><label>Publicación que se le dejó</label><input type="text" id="visPublicacion" placeholder="Ej. Folleto Disfrute de la vida..." /></div>
+                <!-- GRABADORA DE AUDIO Y DICTADO A TEXTO -->
+        <div class="form-group" style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px;">
+          <label style="margin-bottom:8px;">🎙️ Nota de voz y dictado a texto</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="btnGrabarAudio" class="p-btn btn-outline" style="flex:1; padding:9px; font-size:0.84rem;" onclick="toggleGrabacionAudio()">🔴 Grabar Audio</button>
+            <button type="button" id="btnDictarTexto" class="p-btn btn-secondary" style="flex:1; padding:9px; font-size:0.84rem;" onclick="convertirVozATexto()">🗣️ Dictar a Texto</button>
+          </div>
+          <div id="estadoAudioTexto" style="font-size:0.78rem; color:#0369a1; margin-top:6px; font-weight:600;"></div>
+          <div id="contenedorReproductor" style="margin-top:8px; display:none;">
+            <audio id="visAudioPlayer" controls style="width:100%; height:36px;"></audio>
+            <button type="button" onclick="quitarAudioVisita()" style="margin-top:4px; background:#fee2e2; color:#dc2626; border:none; padding:4px 10px; border-radius:6px; font-size:0.78rem; font-weight:700;">🗑 Eliminar audio</button>
+          </div>
+          <input type="hidden" id="visAudioData">
+        </div>
+
         <div class="row-2 form-group">
           <label class="turno-option selected" id="lblCheckRevisita" style="justify-content: flex-start; padding: 11px 12px;"><input type="checkbox" id="visIsRevisita" checked onchange="toggleVisitCheckboxes()" /><span>Es Revisita</span></label>
           <label class="turno-option" id="lblCheckCurso" style="justify-content: flex-start; padding: 11px 12px;"><input type="checkbox" id="visIsCurso" onchange="toggleVisitCheckboxes()" /><span>Curso bíblico</span></label>
@@ -981,12 +1017,26 @@ function enviarIndividualWA(idx) {
   window.location.href = "whatsapp://send?text=" + encodeURIComponent(texto);
 }
 
+function copiarIndividualCodigo(idx) {
+  var r = listaDatos[idx];
+  if (!r) return;
+  copiarAlPortapapeles(JSON.stringify([r]), "✅ Código de " + r.nom + " copiado.");
+}
+
 function enviarSeleccionadosWA() {
   var indices = obtenerIndicesSeleccionados();
   if (!indices.length) { alert("Marca primero la casilla de los registros que deseas enviar."); return; }
   var texto = "*INFORME DE CENSO - KAQCHIKEL*\nRegistros enviados: " + indices.length + "\n\n";
   for (var i = 0; i < indices.length; i++) { texto += formatearRegistroWA(listaDatos[indices[i]], i + 1) + "\n"; }
   window.location.href = "whatsapp://send?text=" + encodeURIComponent(texto);
+}
+
+function copiarSeleccionadosCodigo() {
+  var indices = obtenerIndicesSeleccionados();
+  if (!indices.length) { alert("Marca primero la casilla de los registros que deseas compartir."); return; }
+  var seleccionados = [];
+  for (var i = 0; i < indices.length; i++) { seleccionados.push(listaDatos[indices[i]]); }
+  copiarAlPortapapeles(JSON.stringify(seleccionados), "✅ Código de " + seleccionados.length + " registro(s) copiado.");
 }
 
 function copiarAlPortapapeles(texto, mensajeOk) {
@@ -1035,6 +1085,7 @@ function pintarLista() {
       filaLinks + "<br>Pubs: " + r.pub + (r.foto ? "<br><img src='" + r.foto + "' style='max-width:100%; max-height:150px; border-radius:8px; margin-top:6px;'>" : "") +
       "<div class='c-acciones-item'>" +
         "<button type='button' class='c-btn-mini c-wa' onclick='enviarIndividualWA(" + i + ")'>📲 WhatsApp</button>" +
+        "<button type='button' class='c-btn-mini c-gris' onclick='copiarIndividualCodigo(" + i + ")'>📤 Datos App</button>" +
         "<button type='button' class='c-btn-mini c-naranja' onclick='editarPorIndice(" + i + ")'>✏️ Editar</button>" +
         "<button type='button' class='c-btn-mini c-rojo' onclick='borrarPorIndice(" + i + ")'>🗑 Eliminar</button>" +
       "</div>" +
@@ -1380,7 +1431,7 @@ function saveVisit() {
     if (ts > Date.now()) alarmTimestamp = ts;
   }
 
-  const visitData = {
+    const visitData = {
     id: editingVisitId || Date.now().toString(),
     date,
     nombre: nombre || 'Sin nombre',
@@ -1398,8 +1449,10 @@ function saveVisit() {
     alarmActive: Boolean(alarmTimestamp),
     alarmTimestamp,
     observaciones,
-    foto: document.getElementById('visFotoData').value || ""
+    foto: document.getElementById('visFotoData').value || "",
+    audio: document.getElementById('visAudioData').value || ""
   };
+
 
   if (editingVisitId) {
     const idx = state.visits.findIndex(v => v.id === editingVisitId);
@@ -1431,6 +1484,8 @@ function resetVisitForm() {
   document.getElementById('visObservaciones').value = '';
   toggleVisitCheckboxes();
   quitarFotoVisita();
+  quitarAudioVisita();
+
 }
 function startEditVisit(id) {
   const v = state.visits.find(item => item.id === id);
@@ -1453,15 +1508,26 @@ function startEditVisit(id) {
   document.getElementById('visNextTime').value = v.nextTime || '';
   document.getElementById('visAlarmActive').checked = Boolean(v.alarmActive);
   document.getElementById('visObservaciones').value = v.observaciones || '';
-  toggleVisitCheckboxes();
+
+  document.getElementById('visAudioData').value = v.audio || '';
+  if (v.audio) {
+    document.getElementById('visAudioPlayer').src = v.audio;
+    document.getElementById('contenedorReproductor').style.display = 'block';
+  } else {
+    quitarAudioVisita();
+  }
+
+      toggleVisitCheckboxes();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function deleteVisit(id) {
+
   if (editingVisitId === id) resetVisitForm();
   state.visits = state.visits.filter(v => v.id !== id);
   persist(); renderVisits(); syncCoursesCountFromVisits();
 }
+
 
 function setVisitFilter(filter, btn) {
   visitFilter = filter;
@@ -1534,7 +1600,8 @@ function renderVisits() {
     }
 
     const waBtn = `<button type="button" onclick="shareVisitWhatsApp('${v.id}')" style="display:inline-flex;align-items:center;gap:4px;background:#25D366;color:#fff;padding:5px 9px;border-radius:8px;font-size:0.78rem;font-weight:700;border:none;cursor:pointer;">📲 WhatsApp</button>`;
-    return `<div class="log-item"><div class="log-item-header"><div><strong style="font-size:1rem;color:var(--text);">${v.nombre}</strong>${badges.join('')}<div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">Visitado: ${fDate}</div></div><div style="display:flex;gap:6px;flex-shrink:0;"><button class="btn-edit" onclick="startEditVisit('${v.id}')">Editar</button><button class="btn-danger" onclick="deleteVisit('${v.id}')">Borrar</button></div></div>${v.direccion ? `<div style="font-size:0.85rem;color:#334155;margin-top:6px;">🏠 ${v.direccion}</div>` : ''}${v.foto ? `<div style="margin-top:6px;"><img src="${v.foto}" style="max-width:100%; max-height:150px; border-radius:10px;"></div>` : ''}${v.publicacion ? `<div style="font-size:0.84rem;color:#0369a1;margin-top:4px;">📄 Dejado: ${v.publicacion}</div>` : ''}${cursoHTML}${v.observaciones ? `<div style="font-size:0.82rem;color:#475569;margin-top:6px;font-style:italic;">"${v.observaciones}"</div>` : ''}<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;">${mapHTML}${waBtn}${nextVisitHTML}</div></div>`;
+    return `<div class="log-item"><div class="log-item-header"><div><strong style="font-size:1rem;color:var(--text);">${v.nombre}</strong>${badges.join('')}<div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">Visitado: ${fDate}</div></div><div style="display:flex;gap:6px;flex-shrink:0;"><button class="btn-edit" onclick="startEditVisit('${v.id}')">Editar</button><button class="btn-danger" onclick="deleteVisit('${v.id}')">Borrar</button></div></div>${v.direccion ? `<div style="font-size:0.85rem;color:#334155;margin-top:6px;">🏠 ${v.direccion}</div>` : ''}${v.foto ? `<div style="margin-top:6px;"><img src="${v.foto}" style="max-width:100%; max-height:150px; border-radius:10px;"></div>` : ''}
+${v.audio ? `<div style="margin-top:6px;"><audio controls src="${v.audio}" style="width:100%; height:34px;"></audio></div>` : ''}${v.publicacion ? `<div style="font-size:0.84rem;color:#0369a1;margin-top:4px;">📄 Dejado: ${v.publicacion}</div>` : ''}${cursoHTML}${v.observaciones ? `<div style="font-size:0.82rem;color:#475569;margin-top:6px;font-style:italic;">"${v.observaciones}"</div>` : ''}<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;">${mapHTML}${waBtn}${nextVisitHTML}</div></div>`;
   }).join('');
 }
 function shiftReportMonth(delta) {
@@ -1833,16 +1900,106 @@ if ("Notification" in window && Notification.permission === "default") {
   Notification.requestPermission();
 }
 setInterval(vigilarNuevasAsignaciones, 15000);
-</script>
+// ==========================================
+// GRABADORA DE AUDIO Y VOZ A TEXTO EN REVISITAS
+// ==========================================
+let mediaRecorder = null;
+let audioChunks = [];
+let grabandoActivo = false;
 
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./service-worker.js').catch(function (err) {
-      console.warn('No se pudo registrar el service worker:', err);
-    });
-  });
+async function toggleGrabacionAudio() {
+  const btn = document.getElementById('btnGrabarAudio');
+  const estado = document.getElementById('estadoAudioTexto');
+
+  if (!grabandoActivo) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaRecorder = new MediaRecorder(stream);
+      audioChunks = [];
+
+      mediaRecorder.ondataavailable = e => {
+        if (e.data.size > 0) audioChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        const blob = new Blob(audioChunks, { type: 'audio/webm' });
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          document.getElementById('visAudioData').value = reader.result;
+          const player = document.getElementById('visAudioPlayer');
+          player.src = reader.result;
+          document.getElementById('contenedorReproductor').style.display = 'block';
+          estado.innerText = '✅ Audio guardado en esta revisita.';
+        };
+        reader.readAsDataURL(blob);
+        stream.getTracks().forEach(track => track.stop());
+      };
+
+      mediaRecorder.start();
+      grabandoActivo = true;
+      btn.innerText = '⏹️ Detener Audio';
+      btn.style.background = '#fee2e2';
+      btn.style.color = '#dc2626';
+      btn.style.borderColor = '#dc2626';
+      estado.innerText = '🎙️ Grabando nota de voz...';
+    } catch (err) {
+      alert('No se pudo acceder al micrófono. Verifica los permisos de la app.');
+    }
+  } else {
+    mediaRecorder.stop();
+    grabandoActivo = false;
+    btn.innerText = '🔴 Grabar Audio';
+    btn.style.background = 'white';
+    btn.style.color = 'var(--primary)';
+    btn.style.borderColor = 'var(--primary)';
+  }
 }
+
+function quitarAudioVisita() {
+  document.getElementById('visAudioData').value = '';
+  document.getElementById('visAudioPlayer').src = '';
+  document.getElementById('contenedorReproductor').style.display = 'none';
+  document.getElementById('estadoAudioTexto').innerText = '';
+}
+
+function convertirVozATexto() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    alert('Tu navegador o dispositivo no soporta reconocimiento de voz directo. Usa el botón de micrófono de tu teclado.');
+    return;
+  }
+
+  const reconocimiento = new SpeechRecognition();
+  reconocimiento.lang = 'es-GT';
+  reconocimiento.interimResults = false;
+  reconocimiento.maxAlternatives = 1;
+
+  const estado = document.getElementById('estadoAudioTexto');
+  const btn = document.getElementById('btnDictarTexto');
+
+  reconocimiento.onstart = () => {
+    estado.innerText = '🗣️ Escuchando... Habla ahora para transcribir a Observaciones.';
+    btn.innerText = '👂 Escuchando...';
+  };
+
+  reconocimiento.onresult = (event) => {
+    const textoTranscrito = event.results[0][0].transcript;
+    const obs = document.getElementById('visObservaciones');
+    obs.value = obs.value ? (obs.value.trim() + ' ' + textoTranscrito) : textoTranscrito;
+    estado.innerText = '✅ Texto agregado a Observaciones.';
+  };
+
+  reconocimiento.onerror = () => {
+    estado.innerText = '⚠️ No se detectó voz o no hay conexión para transcribir.';
+  };
+
+  reconocimiento.onend = () => {
+    btn.innerText = '🗣️ Dictar a Texto';
+  };
+
+  reconocimiento.start();
+}
+
 </script>
 </body>
 </html>
