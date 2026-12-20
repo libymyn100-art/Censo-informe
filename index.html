@@ -165,35 +165,20 @@
     <label for="fechaVisita">Fecha de Visita</label>
     <input type="date" id="fechaVisita">
 
-     <div class="c-grid-mercado">
+         <div class="c-grid-mercado">
       <div>
-        <label for="mercado">Mercado (Elige o escribe/edita)</label>
-        <input type="text" id="mercado" list="listaMercadosGT" placeholder="Selecciona o escribe..." autocomplete="off">
-        <datalist id="listaMercadosGT">
-          <option value="La Terminal (Zona 4)">
-          <option value="El Guarda (Zona 11)">
-          <option value="Mercado Central (Zona 1)">
-          <option value="La Placita Quemada (Zona 1)">
-          <option value="Mercado Colón (Zona 1)">
-          <option value="Mercado Sur 2 (Zona 1)">
-          <option value="Mercado San Martín (Zona 6)">
-          <option value="Mercado La Parroquia (Zona 6)">
-          <option value="Mercado El Gallito (Zona 3)">
-          <option value="Mercado Cervantes (Zona 3)">
-          <option value="Mercado La Palmita (Zona 5)">
-          <option value="Mercado Saravia (Zona 5)">
-          <option value="Mercado La Presidenta (Zona 2)">
-          <option value="Mercado Roosevelt (Zona 11)">
-          <option value="Mercado El Trébol (Zona 12)">
-          <option value="Mercado La Reformita (Zona 12)">
-          <option value="Mercado La Florida (Zona 19)">
-          <option value="Mercado El Milagro (Mixco)">
-          <option value="Mercado Central de Mixco">
-          <option value="Mercado Villa Nueva">
-          <option value="CENMA (Central de Mayoreo)">
-        </datalist>
+        <label for="mercado">Mercado (Elige o edita)</label>
+        <div style="display:flex; gap:5px;">
+          <input type="text" id="mercado" placeholder="Elige o escribe..." style="flex:1;">
+          <button type="button" onclick="abrirModalMercados()" style="background:#0284c7; color:white; border:none; border-radius:8px; padding:0 12px; font-weight:bold; font-size:0.9rem; cursor:pointer; white-space:nowrap;">📋 Lista</button>
+        </div>
       </div>
       <div>
+        <label for="territorio">Territorio #</label>
+        <input type="text" id="territorio" placeholder="Ej. 15">
+      </div>
+    </div>
+
         <label for="territorio">Territorio #</label>
         <input type="text" id="territorio" placeholder="Ej. 15">
       </div>
@@ -314,6 +299,20 @@
     <h2>📥 Cargar Datos recibidos</h2>
     <textarea id="txtImportar" rows="3" placeholder="Pega aquí el código recibido de otra persona..."></textarea>
     <button type="button" class="c-btn c-azul" onclick="pegarCodigo()">✅ Agregar a mi lista (sin duplicar)</button>
+       <div class="c-grid-mercado">
+      <div>
+        <label for="mercado">Mercado (Elige o edita)</label>
+        <div style="display:flex; gap:5px;">
+          <input type="text" id="mercado" placeholder="Elige o escribe..." style="flex:1;">
+          <button type="button" onclick="abrirModalMercados()" style="background:#0284c7; color:white; border:none; border-radius:8px; padding:0 12px; font-weight:bold; font-size:0.9rem; cursor:pointer; white-space:nowrap;">📋 Lista</button>
+        </div>
+      </div>
+      <div>
+        <label for="territorio">Territorio #</label>
+        <input type="text" id="territorio" placeholder="Ej. 15">
+      </div>
+    </div>
+
   </div>
 </div>
 <!-- MÓDULO 2: INFORME DE PREDICACIÓN -->
@@ -1998,6 +1997,66 @@ function convertirVozATexto() {
   };
 
   reconocimiento.start();
+}
+// ==========================================
+// LISTA VERTICAL DE MERCADOS DE GUATEMALA
+// ==========================================
+const MERCADOS_GUATEMALA = [
+  "La Terminal (Zona 4)",
+  "El Guarda (Zona 11)",
+  "Mercado Central (Zona 1)",
+  "La Placita Quemada (Zona 1)",
+  "Mercado Colón (Zona 1)",
+  "Mercado Sur 2 (Zona 1)",
+  "Mercado San Martín (Zona 6)",
+  "Mercado La Parroquia (Zona 6)",
+  "Mercado El Gallito (Zona 3)",
+  "Mercado Cervantes (Zona 3)",
+  "Mercado La Palmita (Zona 5)",
+  "Mercado Saravia (Zona 5)",
+  "Mercado La Presidenta (Zona 2)",
+  "Mercado Roosevelt (Zona 11)",
+  "Mercado El Trébol (Zona 12)",
+  "Mercado La Reformita (Zona 12)",
+  "Mercado La Florida (Zona 19)",
+  "Mercado El Milagro (Mixco)",
+  "Mercado Central de Mixco",
+  "Mercado Villa Nueva",
+  "CENMA (Central de Mayoreo)"
+];
+
+function abrirModalMercados() {
+  document.getElementById("buscadorMercado").value = "";
+  renderizarOpcionesMercados(MERCADOS_GUATEMALA);
+  document.getElementById("modalMercados").style.display = "flex";
+}
+
+function cerrarModalMercados() {
+  document.getElementById("modalMercados").style.display = "none";
+}
+
+function filtrarListaMercados() {
+  const filtro = document.getElementById("buscadorMercado").value.trim().toLowerCase();
+  const filtrados = MERCADOS_GUATEMALA.filter(m => m.toLowerCase().includes(filtro));
+  renderizarOpcionesMercados(filtrados);
+}
+
+function renderizarOpcionesMercados(lista) {
+  const cont = document.getElementById("contenedorOpcionesMercados");
+  if (!lista.length) {
+    cont.innerHTML = `<p style="text-align:center; color:#64748b; padding:16px 0; font-size:0.9rem;">No hay coincidencias. Cierra esta ventana y escríbelo manualmente.</p>`;
+    return;
+  }
+  cont.innerHTML = lista.map(m => `
+    <button type="button" onclick="seleccionarMercado('${m.replace(/'/g, "\\'")}')" style="display:block; width:100%; text-align:left; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:8px; font-size:0.95rem; font-weight:600; color:#0f172a; cursor:pointer;">
+      🏪 ${m}
+    </button>
+  `).join("");
+}
+
+function seleccionarMercado(nombreMercado) {
+  document.getElementById("mercado").value = nombreMercado;
+  cerrarModalMercados();
 }
 
 </script>
