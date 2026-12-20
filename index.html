@@ -4,15 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Servicio del Campo - Censo e Informe</title>
-    <link rel="icon" type="image/png" href="icono-app.png">
-    <link rel="apple-touch-icon" href="icono-app.png">
-
-
+<link rel="icon" type="image/png" href="icono-app.png">
+<link rel="apple-touch-icon" href="icono-app.png">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #eef2f6; color: #0f172a; }
-  
-  /* MENU PRINCIPAL */
   #pantalla-inicio { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 24px; max-width: 480px; margin: 0 auto; }
   .menu-header { text-align: center; margin-bottom: 28px; }
   .menu-header h1 { color: #0369a1; font-size: 1.6rem; margin: 0 0 6px; font-weight: 800; }
@@ -24,8 +20,6 @@
   .app-option-desc { font-size: 0.85rem; color: #475569; display: block; }
   .top-nav-bar { background: #0f172a; color: white; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 999; }
   .btn-volver-menu { background: #334155; color: white; border: none; padding: 7px 12px; border-radius: 8px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
-
-  /* ESTILOS ORIGINALES CENSO KAQCHIKEL */
   #modulo-censo { padding: 12px; padding-bottom: 40px; max-width: 600px; margin: 0 auto; }
   #modulo-censo h1 { text-align: center; color: #1e3a8a; font-size: 1.4rem; margin: 8px 0 15px; }
   #modulo-censo h2 { font-size: 1.1rem; color: #1e3a8a; border-bottom: 2px solid #2563eb; padding-bottom: 5px; margin-top: 0; }
@@ -52,16 +46,15 @@
   .c-link-tel { display: inline-block; background: #15803d; color: #ffffff; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 0.85rem; margin: 6px 4px 2px 0; }
   .c-pub-check { display: flex; align-items: center; padding: 9px 6px; border-bottom: 1px solid #e2e8f0; gap: 10px; font-size: 0.88rem; font-weight: normal; margin: 0; cursor: pointer; }
   .c-pub-check input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; margin: 0; accent-color: #1e3a8a; }
-  .c-check-destacado { display: flex; align-items: center; padding: 11px 10px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; gap: 10px; font-size: 0.95rem; font-weight: bold; color: #166534; margin-top: 12px; cursor: pointer; }
-  .c-check-destacado input[type="checkbox"] { width: 22px; height: 22px; flex-shrink: 0; margin: 0; accent-color: #15803d; }
-  .c-badge-hecha { display: inline-block; background: #dcfce7; color: #166534; border: 1px solid #86efac; padding: 2px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; margin-left: 4px; }
+  .c-badge-enviado { display: inline-block; background: #e0f2fe; color: #0369a1; border: 1px solid #38bdf8; padding: 2px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; margin-left: 4px; }
   .c-badge-pend { display: inline-block; background: #fef9c3; color: #854d0e; border: 1px solid #fde047; padding: 2px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; margin-left: 4px; }
+  .c-badge-cola { display: inline-block; background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; padding: 2px 8px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; margin-left: 4px; }
   .c-item { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin-bottom: 12px; background: #f8fafc; font-size: 0.9rem; line-height: 1.45; }
   .c-item-header { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 6px; }
   .c-item-header input[type="checkbox"] { width: 20px; height: 20px; accent-color: #1e3a8a; flex-shrink: 0; }
   .c-barra-seleccion { background: #eff6ff; border: 2px solid #93c5fd; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
   .c-aviso-edicion { display: none; background: #fef3c7; border: 2px solid #f59e0b; color: #92400e; padding: 10px; border-radius: 8px; margin-bottom: 10px; font-size: 0.9rem; font-weight: bold; }
-  /* ESTILOS ORIGINALES INFORME DE PREDICACIÓN */
+  .c-aviso-offline { display: none; background: #fff7ed; border: 2px solid #f97316; color: #9a3412; padding: 10px; border-radius: 8px; margin-bottom: 10px; font-size: 0.85rem; font-weight: bold; text-align: center; }
   :root {
     --primary: #0284c7;
     --primary-dark: #0369a1;
@@ -134,7 +127,6 @@
 
 <div id="toastSaved" class="toast-saved">✓ Guardado</div>
 
-<!-- PANTALLA INICIAL CON DOS OPCIONES -->
 <div id="pantalla-inicio">
   <div class="menu-header">
     <h1>Servicio del Campo</h1>
@@ -156,7 +148,6 @@
   </button>
 </div>
 
-<!-- BARRA SUPERIOR PARA CAMBIAR ENTRE LAS DOS APPS -->
 <div id="barra-navegacion-app" class="top-nav-bar" style="display:none;">
   <button type="button" class="btn-volver-menu" onclick="volverAlMenuPrincipal()">☰ Cambiar App</button>
   <span id="titulo-modulo-actual" style="font-size:0.85rem; font-weight:700;"></span>
@@ -164,6 +155,8 @@
 <!-- MÓDULO 1: INFORME DE CENSO (KAQCHIKEL) -->
 <div id="modulo-censo" style="display:none;">
   <h1>INFORME DE CENSO</h1>
+
+  <div id="avisoOfflineCenso" class="c-aviso-offline"></div>
 
   <div class="c-card" id="cardFormulario">
     <h2 id="tituloForm">Nuevo Registro</h2>
@@ -207,11 +200,6 @@
         <input type="time" id="horaRevisita">
       </div>
     </div>
-
-    <label class="c-check-destacado">
-      <input type="checkbox" id="revisitaHecha">
-      <span>✅ Revisita hecha</span>
-    </label>
    
     <label for="censoFotoInput">📸 Foto de la casa o referencia (Opcional)</label>
     <input type="file" id="censoFotoInput" accept="image/*" capture="environment" onchange="procesarFotoCenso(this)" style="padding:8px; background:#f8fafc; border:1px dashed #2563eb; border-radius:8px; width:100%;">
@@ -248,147 +236,6 @@
     <input type="text" id="ubicacion" placeholder="Presiona el botón verde o pega enlace">
     <button type="button" class="c-btn c-verde" onclick="sacarGPS()">📍 1. Guardar mi Ubicación GPS Aquí</button>
     <button type="button" class="c-btn c-celeste" onclick="abrirMapaFormulario()">🗺 2. Abrir App de Google Maps</button>
-
-    <label>Sexo</label>
-    <div class="c-grupo">
-      <label class="c-radio-label"><input type="radio" name="sexo" value="Hombre" checked>Hombre</label>
-      <label class="c-radio-label"><input type="radio" name="sexo" value="Mujer">Mujer</label>
-    </div>
-
-    <label>Grupo de Edad</label>
-    <div class="c-grupo">
-      <label class="c-radio-label"><input type="radio" name="edad" value="Adulto" checked>Adulto</label>
-      <label class="c-radio-label"><input type="radio" name="edad" value="Mayor de edad">Mayor de edad</label>
-      <label class="c-radio-label"><input type="radio" name="edad" value="Niño">Niño</label>
-    </div>
-
-    <label>Publicaciones Bíblicas (JW - Marque las entregadas)</label>
-    <label class="c-pub-check"><input type="checkbox" name="pubItem" value="Tratado: ¿Cómo podemos tener una familia feliz?"><span>Tratado: ¿Cómo podemos tener una familia feliz?</span></label>
-    <label class="c-pub-check"><input type="checkbox" name="pubItem" value="Tratado: ¿Escucha Dios nuestras oraciones?"><span>Tratado: ¿Escucha Dios nuestras oraciones?</span></label>
-    <label class="c-pub-check"><input type="checkbox" name="pubItem" value="Tratado: ¿Está Dios contento con todas las religiones?"><span>Tratado: ¿Está Dios contento con todas las religiones?</span></label>
-    <label class="c-pub-check"><input type="checkbox" name="pubItem" value="Tratado: ¿Le gustaría disfrutar de la vida para siempre?"><span>Tratado: ¿Le gustaría disfrutar de la vida para siempre?</span></label>
-    <label class="c-pub-check"><input type="checkbox" name="pubItem" value="Tratado: ¿Podrán volver a vivir sus seres queridos que han muerto?"><span>Tratado: ¿Podrán volver a vivir sus seres queridos que han muerto?</span></label>
-    <label class="c-pub-check"><input type="checkbox" name="pubItem" value="Tratado: ¿Qué hará el Reino de Dios para resolver nuestros problemas?"><span>Tratado: ¿Qué hará el Reino de Dios para resolver nuestros problemas?</span></label>
-    <label class="c-pub-check"><input type="checkbox" name="pubItem" value="Tratado: ¿Quién es el Dios verdadero?"><span>Tratado: ¿Quién es el Dios verdadero?</span></label>
-    <label class="c-pub-check"><input type="checkbox" name="pubItem" value="Tratado: ¿Son útiles hoy los consejos de Jesucristo?"><span>Tratado: ¿Son útiles hoy los consejos de Jesucristo?</span></label>
-    <label class="c-pub-check"><input type="checkbox" name="pubItem" value="Tratado: ¿Viviremos algún día sin tristeza ni dolor?"><span>Tratado: ¿Viviremos algún día sin tristeza ni dolor?</span></label>
-    <label class="c-pub-check"><input type="checkbox" name="pubItem" value="Folleto: ¡Disfrute de la vida para siempre!"><span>Folleto: ¡Disfrute de la vida para siempre!</span></label>
-
-    <label for="otraPub">Otra publicación entregada (Opcional)</label>
-    <input type="text" id="otraPub" placeholder="Ej. Revista La Atalaya, Libro, Biblia...">
-
-    <button type="button" id="btnGuardar" class="c-btn c-verde" onclick="guardar()">💾 Guardar Persona</button>
-    <button type="button" id="btnCancelarEdicion" class="c-btn c-gris" style="display:none;" onclick="cancelarEdicion()">❌ Cancelar Edición</button>
-  </div>
-
-  <div class="c-card">
-    <h2>Direcciones Guardadas (<span id="total">0</span>)</h2>
-
-    <div class="c-barra-seleccion" id="barraAcciones" style="display:none;">
-      <div style="font-size:0.88rem; color:#1e3a8a; font-weight:bold; margin-bottom:8px;">
-        Marca los registros que deseas compartir o enviar (<span id="contSel">0</span> seleccionados):
-      </div>
-      <label for="censoEnviadoPor" style="margin-top:4px; color:#1e3a8a;">✍️ Nombre de quien envía (Obligatorio para enviar a Asignación):</label>
-      <input type="text" id="censoEnviadoPor" placeholder="Escribe tu nombre completo aquí..." style="border:2px solid #2563eb; margin-bottom:8px;">
-      <button type="button" class="c-btn c-nube" style="margin-top:0;" onclick="enviarSeleccionadosAsignacion()">🚀 Enviar Seleccionados a Asignación</button>
-      <div class="c-grid-2">
-        <button type="button" class="c-btn c-wa" style="margin-top:8px; padding:10px; font-size:0.9rem;" onclick="enviarSeleccionadosWA()">📲 WhatsApp (Sel.)</button>
-        <button type="button" class="c-btn c-gris" style="margin-top:8px; padding:10px; font-size:0.9rem;" onclick="copiarSeleccionadosCodigo()">📤 Datos App (Sel.)</button>
-      </div>
-    </div>
-
-    <div id="lista" style="margin-top:8px;"></div>
-  </div>
-
-  <div class="c-card">
-    <h2>📥 Cargar Datos recibidos</h2>
-    <textarea id="txtImportar" rows="3" placeholder="Pega aquí el código recibido de otra persona..."></textarea>
-    <button type="button" class="c-btn c-azul" onclick="pegarCodigo()">✅ Agregar a mi lista (sin duplicar)</button>
-  </div>
-</div>
-<!-- MÓDULO 1: INFORME DE CENSO (KAQCHIKEL) -->
-<div id="modulo-censo" style="display:none;">
-  <h1>INFORME DE CENSO</h1>
-
-  <div class="c-card" id="cardFormulario">
-    <h2 id="tituloForm">Nuevo Registro</h2>
-    <div id="avisoEdicion" class="c-aviso-edicion">✏️ MODO EDICIÓN: Modifica los datos abajo y presiona "Actualizar Persona".</div>
-
-    <label for="fechaVisita">Fecha de Visita</label>
-    <input type="date" id="fechaVisita">
-
-    <div class="c-grid-mercado">
-      <div>
-        <label for="mercado">Mercado (Opcional)</label>
-        <input type="text" id="mercado" placeholder="Ej. La Terminal, El Guarda...">
-      </div>
-      <div>
-        <label for="territorio">Territorio #</label>
-        <input type="text" id="territorio" placeholder="Ej. 15">
-      </div>
-    </div>
-
-    <label>Idioma Kaqchikel</label>
-    <div class="c-grupo">
-      <label class="c-radio-label"><input type="radio" name="idioma" value="Kaqchikel Occidental" checked>Occidental</label>
-      <label class="c-radio-label"><input type="radio" name="idioma" value="Kaqchikel Central">Central</label>
-      <label class="c-radio-label"><input type="radio" name="idioma" value="Kaqchikel Oriental">Oriental</label>
-    </div>
-
-    <label>Estado de Visita</label>
-    <div class="c-grupo">
-      <label class="c-radio-label"><input type="radio" name="estado" value="Vuelva" checked>Vuelva</label>
-      <label class="c-radio-label"><input type="radio" name="estado" value="No en casa">No en casa</label>
-      <label class="c-radio-label"><input type="radio" name="estado" value="Aceptó el curso">Aceptó curso</label>
-    </div>
-
-    <div class="c-grid-2">
-      <div>
-        <label for="fechaRevisita">Fecha Revisita (Opcional)</label>
-        <input type="date" id="fechaRevisita">
-      </div>
-      <div>
-        <label for="horaRevisita">Hora Revisita (Opcional)</label>
-        <input type="time" id="horaRevisita">
-      </div>
-    </div>
-
-    <label class="c-check-destacado">
-      <input type="checkbox" id="revisitaHecha">
-      <span>✅ Revisita hecha</span>
-    </label>
-
-    <label for="nombre">Nombre (Opcional)</label>
-    <input type="text" id="nombre" placeholder="Ej. Juan Pérez">
-
-    <label for="telefono">Número de Teléfono (Opcional)</label>
-    <input type="tel" id="telefono" placeholder="Ej. 5555-1234">
-
-    <label for="depto">Departamento (Área Kaqchikel)</label>
-    <select id="depto" onchange="llenarMunis()">
-      <option value="">-- Seleccione Departamento --</option>
-      <option value="Chimaltenango">Chimaltenango</option>
-      <option value="Sacatepéquez">Sacatepéquez</option>
-      <option value="Sololá">Sololá</option>
-      <option value="Guatemala">Guatemala</option>
-      <option value="Suchitepéquez">Suchitepéquez</option>
-      <option value="Baja Verapaz">Baja Verapaz</option>
-      <option value="Escuintla">Escuintla</option>
-    </select>
-
-    <label for="muni">Municipio (Habla Kaqchikel)</label>
-    <select id="muni">
-      <option value="">-- Primero elija Departamento --</option>
-    </select>
-
-    <label for="direccion">Dirección / Referencia</label>
-    <input type="text" id="direccion" placeholder="Aldea, cantón, puesto, color...">
-
-    <label for="ubicacion">Ubicación en el Mapa</label>
-    <input type="text" id="ubicacion" placeholder="Presiona el botón verde o pega enlace">
-    <button type="button" class="c-btn c-verde" onclick="sacarGPS()">📍 1. Guardar mi Ubicación GPS Aquí</button>
-    <button type="button" class="c-btn c-celeste" onclick="abrirMapaFormulario()">🗺 2. Abrir App de Google Maps</button>
-
     <label>Sexo</label>
     <div class="c-grupo">
       <label class="c-radio-label"><input type="radio" name="sexo" value="Hombre" checked>Hombre</label>
@@ -525,7 +372,7 @@
           <div><label>Fecha de visita</label><input type="date" id="visDate" /></div>
           <div><label>Nombre de la persona</label><input type="text" id="visNombre" placeholder="Ej. Juan Pérez" /></div>
         </div>
-               <div class="form-group">
+        <div class="form-group">
           <label>📸 Foto de la casa o referencia (Opcional)</label>
           <input type="file" id="visFotoInput" accept="image/*" capture="environment" onchange="procesarFotoVisita(this)" style="padding:8px; background:#f8fafc; border:1.5px dashed #0284c7; border-radius:12px; width:100%;">
           <input type="hidden" id="visFotoData">
@@ -630,7 +477,6 @@
     </div>
   </div>
 
-  <!-- NAVEGACIÓN INFERIOR -->
   <nav class="bottom-nav">
     <button class="nav-btn active" onclick="switchTab('horas', this)"><span class="icon">⏱️</span><span>Mis Horas</span></button>
     <button class="nav-btn" onclick="switchTab('revisitas', this)"><span class="icon">📖</span><span>Revisitas</span></button>
@@ -638,7 +484,6 @@
     <button class="nav-btn" onclick="switchTab('alarma', this)"><span class="icon">⏰</span><span>Recordatorio</span></button>
   </nav>
 
-  <!-- MODAL DE ALARMA -->
   <div id="alarmModal" class="modal-overlay">
     <div class="modal-box">
       <div style="font-size: 2.5rem; margin-bottom: 10px;">⏰</div>
@@ -671,7 +516,7 @@ function volverAlMenuPrincipal() {
   document.getElementById('pantalla-inicio').style.display = 'flex';
 }
 // ==========================================
-// CÓDIGO ORIGINAL COMPLETO: CENSO KAQCHIKEL
+// MÓDULO 1: CENSO KAQCHIKEL
 // ==========================================
 var zonas = {
   "Chimaltenango": ["Acatenango","Chimaltenango","El Tejar","Parramos","Patzicía","Patzún","San Andrés Itzapa","San José Poaquil","San Juan Comalapa","San Martín Jilotepeque","San Miguel Pochuta","San Pedro Yepocapa","Santa Apolonia","Santa Cruz Balanyá","Tecpán Guatemala","Zaragoza"],
@@ -684,7 +529,29 @@ var zonas = {
 };
 
 var listaDatos = [];
+var colaPendienteNube = [];
 var editandoIndice = -1;
+
+function guardarDatosCensoLocal() {
+  try {
+    localStorage.setItem("censo_kaq_final", JSON.stringify(listaDatos));
+    localStorage.setItem("censo_kaq_cola_nube", JSON.stringify(colaPendienteNube));
+  } catch (e) {}
+}
+
+function actualizarBannerOfflineCenso() {
+  var aviso = document.getElementById("avisoOfflineCenso");
+  if (!aviso) return;
+  if (!navigator.onLine) {
+    aviso.style.display = "block";
+    aviso.innerText = "📴 Sin internet: Puedes guardar y darle a Enviar; se subirá solo en cuanto te conectes (" + colaPendienteNube.length + " en espera).";
+  } else if (colaPendienteNube.length > 0) {
+    aviso.style.display = "block";
+    aviso.innerText = "🔄 Conexión detectada: Subiendo " + colaPendienteNube.length + " registro(s) pendientes...";
+  } else {
+    aviso.style.display = "none";
+  }
+}
 
 function fechaHoy() {
   var d = new Date();
@@ -757,7 +624,6 @@ function abrirUrlExterna(url) {
   var limpio = url.replace(/^https?:\/\//i, "");
   window.location.href = "intent://" + limpio + "#Intent;scheme=https;action=android.intent.action.VIEW;end;";
 }
-
 function abrirMapaFormulario() {
   var val = document.getElementById("ubicacion").value;
   var nom = document.getElementById("nombre").value.trim() || "Ubicación capturada";
@@ -803,7 +669,6 @@ function limpiarCampos() {
   setRadio("edad", "Adulto");
   document.getElementById("fechaRevisita").value = "";
   document.getElementById("horaRevisita").value = "";
-  document.getElementById("revisitaHecha").checked = false;
   document.getElementById("nombre").value = "";
   document.getElementById("telefono").value = "";
   document.getElementById("direccion").value = "";
@@ -814,10 +679,11 @@ function limpiarCampos() {
   for (var i = 0; i < checks.length; i++) {
     checks[i].checked = false;
   }
- quitarFotoCenso();
+  quitarFotoCenso();
 }
 
 function cancelarEdicion() { limpiarCampos(); }
+
 function editarPorIndice(idx) {
   var reg = listaDatos[idx];
   if (!reg) return;
@@ -836,7 +702,6 @@ function editarPorIndice(idx) {
   setRadio("estado", reg.est);
   document.getElementById("fechaRevisita").value = (reg.fr && reg.fr !== "N/A") ? reg.fr : "";
   document.getElementById("horaRevisita").value = (reg.hr && reg.hr !== "N/A") ? reg.hr : "";
-  document.getElementById("revisitaHecha").checked = !!reg.rh;
   document.getElementById("nombre").value = (reg.nom && reg.nom !== "Sin nombre") ? reg.nom : "";
   document.getElementById("telefono").value = (reg.tel && reg.tel !== "N/A") ? reg.tel : "";
 
@@ -848,6 +713,11 @@ function editarPorIndice(idx) {
   document.getElementById("ubicacion").value = reg.ubi || "";
   setRadio("sexo", reg.sex);
   setRadio("edad", reg.eda);
+
+  document.getElementById("censoFotoData").value = reg.foto || "";
+  document.getElementById("censoFotoPreview").innerHTML = reg.foto
+    ? `<img src="${reg.foto}" style="max-width:100%; max-height:160px; border-radius:8px; border:1px solid #94a3b8;"><br><button type="button" onclick="quitarFotoCenso()" style="margin-top:4px; background:#dc2626; color:white; border:none; padding:4px 10px; border-radius:6px; font-size:0.8rem;">🗑 Quitar foto</button>`
+    : "";
 
   var checks = document.getElementsByName("pubItem");
   for (var j = 0; j < checks.length; j++) {
@@ -872,7 +742,6 @@ function editarPorIndice(idx) {
   }
   window.scrollTo(0, 0);
 }
-
 function guardar() {
   var d = document.getElementById("depto").value;
   var m = document.getElementById("muni").value;
@@ -909,7 +778,6 @@ function guardar() {
     est: getRadio("estado"),
     fr: document.getElementById("fechaRevisita").value || "N/A",
     hr: document.getElementById("horaRevisita").value || "N/A",
-    rh: document.getElementById("revisitaHecha").checked,
     nom: document.getElementById("nombre").value.trim() || "Sin nombre",
     tel: document.getElementById("telefono").value.trim() || "N/A",
     dep: d,
@@ -919,34 +787,38 @@ function guardar() {
     sex: getRadio("sexo"),
     eda: getRadio("edad"),
     pub: entregadas.length ? entregadas.join(" | ") : "Ninguna",
-   foto: document.getElementById("censoFotoData").value || ""
+    foto: document.getElementById("censoFotoData").value || "",
+    enviadoNube: false,
+    enColaNube: false
   };
 
   if (editandoIndice >= 0) {
     listaDatos[editandoIndice] = objetoDatos;
-    alert("✅ Datos actualizados correctamente.");
+    colaPendienteNube = colaPendienteNube.filter(function(item) { return item.id !== objetoDatos.id; });
+    alert("✅ Datos actualizados. El estado cambió a 'Pendiente de enviar' por si deseas reenviarlo.");
   } else {
     listaDatos.unshift(objetoDatos);
     alert("✅ Persona guardada correctamente.");
   }
 
-  try {
-    localStorage.setItem("censo_kaq_final", JSON.stringify(listaDatos));
-  } catch (e) {}
-
+  guardarDatosCensoLocal();
   pintarLista();
   limpiarCampos();
 }
 
 function borrarPorIndice(idx) {
   if (!confirm("¿Eliminar este registro?")) return;
+  var reg = listaDatos[idx];
+  if (reg) {
+    colaPendienteNube = colaPendienteNube.filter(function(item) { return item.id !== reg.id; });
+  }
   if (editandoIndice === idx) limpiarCampos();
   listaDatos.splice(idx, 1);
-  try {
-    localStorage.setItem("censo_kaq_final", JSON.stringify(listaDatos));
-  } catch (e) {}
+  guardarDatosCensoLocal();
+  actualizarBannerOfflineCenso();
   pintarLista();
 }
+
 function actualizarContadorSel() {
   var cbs = document.getElementsByName("selReg");
   var total = 0;
@@ -966,7 +838,6 @@ function obtenerIndicesSeleccionados() {
   }
   return indices;
 }
-
 async function enviarSeleccionadosAsignacion() {
   var indices = obtenerIndicesSeleccionados();
   if (!indices.length) {
@@ -979,37 +850,115 @@ async function enviarSeleccionadosAsignacion() {
     document.getElementById("censoEnviadoPor").focus();
     return;
   }
-  if (!FIREBASE_URL || FIREBASE_URL === "TU_URL_DE_FIREBASE") {
-    alert("⚠️ Configura primero tu enlace de Firebase en el código.");
-    return;
-  }
 
-  var enviados = 0;
+  var enviadosDirecto = 0;
+  var guardadosEnCola = 0;
+
   for (var i = 0; i < indices.length; i++) {
-    var reg = Object.assign({}, listaDatos[indices[i]], {
+    var idx = indices[i];
+    var orig = listaDatos[idx];
+    var reg = Object.assign({}, orig, {
       enviadoPor: enviadoPor,
       fechaEnvio: new Date().toISOString().split('T')[0]
     });
+
+    if (navigator.onLine) {
+      try {
+        var res = await fetch(FIREBASE_URL + "/buzon_censo.json", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(reg)
+        });
+        if (res.ok) {
+          listaDatos[idx].enviadoNube = true;
+          listaDatos[idx].enColaNube = false;
+          colaPendienteNube = colaPendienteNube.filter(function(c) { return c.id !== orig.id; });
+          enviadosDirecto++;
+        } else {
+          encolarRegistroOffline(idx, reg);
+          guardadosEnCola++;
+        }
+      } catch (e) {
+        encolarRegistroOffline(idx, reg);
+        guardadosEnCola++;
+      }
+    } else {
+      encolarRegistroOffline(idx, reg);
+      guardadosEnCola++;
+    }
+  }
+
+  guardarDatosCensoLocal();
+  actualizarBannerOfflineCenso();
+  pintarLista();
+
+  if (enviadosDirecto > 0 && guardadosEnCola === 0) {
+    alert("🚀 Se enviaron " + enviadosDirecto + " registro(s) a Asignación (Enviado por: " + enviadoPor + ").");
+  } else if (guardadosEnCola > 0) {
+    alert("📴 Sin conexión estable: " + guardadosEnCola + " registro(s) quedaron en cola y se subirán automáticamente en cuanto vuelvas a tener internet.");
+  }
+}
+
+function encolarRegistroOffline(idx, regCompleto) {
+  listaDatos[idx].enColaNube = true;
+  listaDatos[idx].enviadoNube = false;
+  var existe = colaPendienteNube.findIndex(function(c) { return c.id === regCompleto.id; });
+  if (existe >= 0) {
+    colaPendienteNube[existe] = regCompleto;
+  } else {
+    colaPendienteNube.push(regCompleto);
+  }
+}
+
+async function sincronizarColaCensoOffline() {
+  actualizarBannerOfflineCenso();
+  if (!navigator.onLine || colaPendienteNube.length === 0) return;
+
+  var restantes = [];
+  var subidos = 0;
+
+  for (var i = 0; i < colaPendienteNube.length; i++) {
+    var reg = colaPendienteNube[i];
     try {
       var res = await fetch(FIREBASE_URL + "/buzon_censo.json", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(reg)
       });
-      if (res.ok) enviados++;
-    } catch (e) {}
+      if (res.ok) {
+        subidos++;
+        for (var j = 0; j < listaDatos.length; j++) {
+          if (listaDatos[j].id === reg.id) {
+            listaDatos[j].enviadoNube = true;
+            listaDatos[j].enColaNube = false;
+          }
+        }
+      } else {
+        restantes.push(reg);
+      }
+    } catch (e) {
+      restantes.push(reg);
+    }
   }
-  alert("🚀 Se enviaron " + enviados + " registro(s) automáticamente a Asignación de Predicación (Enviado por: " + enviadoPor + ").");
+
+  colaPendienteNube = restantes;
+  guardarDatosCensoLocal();
+  actualizarBannerOfflineCenso();
+  pintarLista();
+
+  if (subidos > 0) {
+    showToast("✅ " + subidos + " registro(s) sincronizados");
+  }
 }
 
 function formatearRegistroWA(r, numero) {
   var urlRaw = extraerEnlaceMapa(r.ubi);
   var coordsWA = urlRaw.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
   var urlMapa = coordsWA ? ("https://google.com" + coordsWA[1] + "," + coordsWA[2]) : urlRaw;
+
   var horaTxt = (r.hr && r.hr !== "N/A") ? " (" + r.hr + ")" : "";
-  var revEstado = r.rh ? " [✅ Revisita hecha]" : "";
   var encabezado = numero ? "*" + numero + ". " + r.nom + "*" : "*" + r.nom + "*";
-  var t = encabezado + " (" + r.est + ")" + revEstado + "\n";
+  var t = encabezado + " (" + r.est + ")\n";
   var merTer = [];
   if (r.mer && r.mer !== "N/A") merTer.push("🏪 Mercado: " + r.mer);
   if (r.ter && r.ter !== "N/A") merTer.push("🗺 Territorio: " + r.ter);
@@ -1071,7 +1020,12 @@ function pintarLista() {
     var r = listaDatos[i];
     var urlMapa = extraerEnlaceMapa(r.ubi);
     var horaTxt = (r.hr && r.hr !== "N/A") ? " a las " + r.hr : "";
-    var estadoRev = r.rh ? "<span class='c-badge-hecha'>✅ Revisita hecha</span>" : ((r.fr && r.fr !== "N/A") ? "<span class='c-badge-pend'>⏳ Pendiente</span>" : "");
+    var estadoEnvioBadge = r.enviadoNube
+      ? "<span class='c-badge-enviado'>✅ Enviado</span>"
+      : (r.enColaNube
+        ? "<span class='c-badge-cola'>🕒 En cola (sin internet)</span>"
+        : "<span class='c-badge-pend'>⏳ Pendiente de enviar</span>");
+
     var merTer = [];
     if (r.mer && r.mer !== "N/A") merTer.push("🏪 Mercado: " + r.mer);
     if (r.ter && r.ter !== "N/A") merTer.push("🗺 Territorio: " + r.ter);
@@ -1084,14 +1038,13 @@ function pintarLista() {
     l.innerHTML += "<div class='c-item'>" +
       "<div class='c-item-header'>" +
         "<input type='checkbox' name='selReg' value='" + i + "' onchange='actualizarContadorSel()'>" +
-        "<div><b>" + r.nom + "</b> (" + r.est + ")" + estadoRev + "</div>" +
+        "<div><b>" + r.nom + "</b> (" + r.est + ")" + estadoEnvioBadge + "</div>" +
       "</div>" +
       "Visita: " + r.fv + " | Rev: " + r.fr + horaTxt +
       merTerTxt + telTxt + "<br>" +
       r.id_k + " | " + r.sex + ", " + r.eda + "<br>" +
       "Originario de: " + r.dep + ", " + r.mun + " - " + r.dir +
       filaLinks + "<br>Pubs: " + r.pub + (r.foto ? "<br><img src='" + r.foto + "' style='max-width:100%; max-height:150px; border-radius:8px; margin-top:6px;'>" : "") +
-
       "<div class='c-acciones-item'>" +
         "<button type='button' class='c-btn-mini c-wa' onclick='enviarIndividualWA(" + i + ")'>📲 WhatsApp</button>" +
         "<button type='button' class='c-btn-mini c-gris' onclick='copiarIndividualCodigo(" + i + ")'>📤 Datos App</button>" +
@@ -1115,19 +1068,21 @@ function pegarCodigo() {
       if (n[i] && n[i].id && existentes[n[i].id]) { omitidos++; }
       else if (n[i]) {
         if (!n[i].id) n[i].id = Date.now() + i;
+        if (typeof n[i].enviadoNube === "undefined") n[i].enviadoNube = false;
         listaDatos.unshift(n[i]);
         existentes[n[i].id] = true;
         agregados++;
       }
     }
-    try { localStorage.setItem("censo_kaq_final", JSON.stringify(listaDatos)); } catch (e) {}
+    guardarDatosCensoLocal();
     pintarLista();
     document.getElementById("txtImportar").value = "";
     alert("✅ Agregados: " + agregados + (omitidos ? " (se omitieron " + omitidos + " ya existentes)." : "."));
   } catch (e) { alert("❌ Código inválido."); }
 }
+
 // ==========================================
-// CÓDIGO ORIGINAL COMPLETO: INFORME DE PREDICACIÓN
+// MÓDULO 2: INFORME DE PREDICACIÓN Y REVISITAS
 // ==========================================
 const MESES_ES = ['ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO', 'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'];
 let state = { nombre: '', mes: '', monthOffset: 0, customMesText: null, serviceRole: 'Publicador', participo: true, cursos: '', manualCourses: false, comentarios: '', manualHours: null, logs: [], visits: [], alarmTimestamp: null };
@@ -1305,24 +1260,45 @@ function toggleVisitCheckboxes() {
   document.getElementById('lblCheckCurso').classList.toggle('selected', isCur);
   document.getElementById('cursoDetailsBox').style.display = isCur ? 'block' : 'none';
 }
+// --- RECEPCIÓN DE ASIGNACIONES (CON SOPORTE OFFLINE) ---
+let borradosPendientesAsignaciones = [];
 
-// --- RECEPCIÓN DE ASIGNACIONES FILTRADAS POR NOMBRE ---
 async function cargarMisAsignacionesNube() {
   const cont = document.getElementById('listaAsignacionesNube');
-  if (!FIREBASE_URL || FIREBASE_URL === "TU_URL_DE_FIREBASE") {
-    cont.innerHTML = "Configura tu enlace de Firebase para recibir asignaciones automáticamente.";
+  try {
+    const guardadoCache = localStorage.getItem('asignaciones_nube_cache');
+    if (guardadoCache) {
+      asignacionesNubeCache = JSON.parse(guardadoCache);
+      filtrarAsignacionesLocal();
+    }
+  } catch (e) {}
+
+  if (!navigator.onLine) {
+    if (!asignacionesNubeCache.length) {
+      cont.innerHTML = "📴 Sin internet. Se descargarán tus asignaciones en cuanto te conectes.";
+    }
     return;
   }
+
   try {
+    if (borradosPendientesAsignaciones.length > 0) {
+      for (let k of borradosPendientesAsignaciones) {
+        await fetch(`${FIREBASE_URL}/asignaciones_publicadores/${k}.json`, { method: 'DELETE' });
+      }
+      borradosPendientesAsignaciones = [];
+      localStorage.setItem('asignaciones_borrados_pendientes', '[]');
+    }
+
     const res = await fetch(FIREBASE_URL + "/asignaciones_publicadores.json");
     const data = await res.json();
     asignacionesNubeCache = [];
     if (data) {
       Object.keys(data).forEach(k => asignacionesNubeCache.push(Object.assign({ firebaseKey: k }, data[k])));
     }
+    localStorage.setItem('asignaciones_nube_cache', JSON.stringify(asignacionesNubeCache));
     filtrarAsignacionesLocal();
   } catch (e) {
-    cont.innerHTML = "Error al conectar con la nube.";
+    if (!asignacionesNubeCache.length) cont.innerHTML = "Sin conexión al servidor por ahora.";
   }
 }
 
@@ -1374,10 +1350,25 @@ async function aceptarAsignacionEnMisRevisitas(firebaseKey) {
   });
   persist();
   renderVisits();
-  await fetch(`${FIREBASE_URL}/asignaciones_publicadores/${firebaseKey}.json`, { method: 'DELETE' });
-  cargarMisAsignacionesNube();
+
+  asignacionesNubeCache = asignacionesNubeCache.filter(a => a.firebaseKey !== firebaseKey);
+  localStorage.setItem('asignaciones_nube_cache', JSON.stringify(asignacionesNubeCache));
+  filtrarAsignacionesLocal();
+
+  if (navigator.onLine) {
+    try {
+      await fetch(`${FIREBASE_URL}/asignaciones_publicadores/${firebaseKey}.json`, { method: 'DELETE' });
+    } catch (e) {
+      borradosPendientesAsignaciones.push(firebaseKey);
+      localStorage.setItem('asignaciones_borrados_pendientes', JSON.stringify(borradosPendientesAsignaciones));
+    }
+  } else {
+    borradosPendientesAsignaciones.push(firebaseKey);
+    localStorage.setItem('asignaciones_borrados_pendientes', JSON.stringify(borradosPendientesAsignaciones));
+  }
   showToast('✓ Asignación guardada');
 }
+
 function saveVisit() {
   const date = document.getElementById('visDate').value || new Date().toISOString().split('T')[0];
   const nombre = document.getElementById('visNombre').value.trim();
@@ -1420,8 +1411,7 @@ function saveVisit() {
     alarmActive: Boolean(alarmTimestamp),
     alarmTimestamp,
     observaciones,
-   foto: document.getElementById('visFotoData').value || ""
-
+    foto: document.getElementById('visFotoData').value || ""
   };
 
   if (editingVisitId) {
@@ -1453,10 +1443,8 @@ function resetVisitForm() {
   document.getElementById('visAlarmActive').checked = false;
   document.getElementById('visObservaciones').value = '';
   toggleVisitCheckboxes();
- quitarFotoVisita();
-
+  quitarFotoVisita();
 }
-
 function startEditVisit(id) {
   const v = state.visits.find(item => item.id === id);
   if (!v) return;
@@ -1511,7 +1499,7 @@ function shareVisitWhatsApp(id) {
   let texto = tipo + '\n👤 *Nombre:* ' + v.nombre + '\n';
   if (v.direccion) texto += '📍 *Dirección:* ' + v.direccion + '\n';
   if (v.mapLink) {
-    const url = v.mapLink.startsWith('http') ? v.mapLink : 'https://google.com' + encodeURIComponent(v.mapLink);
+            const url = v.mapLink.startsWith('http') ? v.mapLink : 'https://google.com' + encodeURIComponent(v.mapLink);
     texto += '🗺️ *Ubicación:* ' + url + '\n';
   }
   if (v.publicacion) texto += '📄 *Publicación dejada:* ' + v.publicacion + '\n';
@@ -1552,17 +1540,16 @@ function renderVisits() {
       const np = (v.nextDate || '').split('-'), fNext = np.length === 3 ? `${np[2]}/${np[1]}/${np[0]}` : v.nextDate;
       nextVisitHTML = `<div class="alarm-pill">${v.alarmActive ? '⏰ Alarma activa:' : '🗓️ Próxima visita:'} ${fNext} ${v.nextTime ? 'a las ' + v.nextTime : ''}</div>`;
     }
-    let mapHTML = '';
+            let mapHTML = '';
     if (v.mapLink) {
       const mapHref = v.mapLink.startsWith('http') ? v.mapLink : 'https://google.com' + encodeURIComponent(v.mapLink);
       mapHTML = `<a href="${mapHref}" target="_blank" class="btn-map-link">📍 Ver en mapa</a>`;
     }
+
     const waBtn = `<button type="button" onclick="shareVisitWhatsApp('${v.id}')" style="display:inline-flex;align-items:center;gap:4px;background:#25D366;color:#fff;padding:5px 9px;border-radius:8px;font-size:0.78rem;font-weight:700;border:none;cursor:pointer;">📲 WhatsApp</button>`;
-    return `<div class="log-item"><div class="log-item-header"><div><strong style="font-size:1rem;color:var(--text);">${v.nombre}</strong>${badges.join('')}<div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">Visitado: ${fDate}</div></div><div style="display:flex;gap:6px;flex-shrink:0;"><button class="btn-edit" onclick="startEditVisit('${v.id}')">Editar</button><button class="btn-danger" onclick="deleteVisit('${v.id}')">Borrar</button></div></div>${v.direccion ? `<div style="font-size:0.85rem;color:#334155;margin-top:6px;">🏠 ${v.direccion}</div>` : ''}${v.foto ? `<div style="margin-top:6px;"><img src="${v.foto}" style="max-width:100%; max-height:150px; border-radius:10px;"></div>` : ''}
-    ${v.publicacion ? `<div style="font-size:0.84rem;color:#0369a1;margin-top:4px;">📄 Dejado: ${v.publicacion}</div>` : ''}${cursoHTML}${v.observaciones ? `<div style="font-size:0.82rem;color:#475569;margin-top:6px;font-style:italic;">"${v.observaciones}"</div>` : ''}<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;">${mapHTML}${waBtn}${nextVisitHTML}</div></div>`;
+    return `<div class="log-item"><div class="log-item-header"><div><strong style="font-size:1rem;color:var(--text);">${v.nombre}</strong>${badges.join('')}<div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">Visitado: ${fDate}</div></div><div style="display:flex;gap:6px;flex-shrink:0;"><button class="btn-edit" onclick="startEditVisit('${v.id}')">Editar</button><button class="btn-danger" onclick="deleteVisit('${v.id}')">Borrar</button></div></div>${v.direccion ? `<div style="font-size:0.85rem;color:#334155;margin-top:6px;">🏠 ${v.direccion}</div>` : ''}${v.foto ? `<div style="margin-top:6px;"><img src="${v.foto}" style="max-width:100%; max-height:150px; border-radius:10px;"></div>` : ''}${v.publicacion ? `<div style="font-size:0.84rem;color:#0369a1;margin-top:4px;">📄 Dejado: ${v.publicacion}</div>` : ''}${cursoHTML}${v.observaciones ? `<div style="font-size:0.82rem;color:#475569;margin-top:6px;font-style:italic;">"${v.observaciones}"</div>` : ''}<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;">${mapHTML}${waBtn}${nextVisitHTML}</div></div>`;
   }).join('');
 }
-
 function shiftReportMonth(delta) {
   state.monthOffset = (state.monthOffset || 0) + delta; state.customMesText = null;
   state.mes = formatMonthByOffset(state.monthOffset);
@@ -1712,45 +1699,12 @@ function playBeep() {
   } catch (e) {}
 }
 
-// INICIO UNIFICADO DE AMBAS APLICACIONES
-window.onload = function() {
-  // 1. Iniciar Censo Kaqchikel
-  fechaHoy();
-  try {
-    var g = localStorage.getItem("censo_kaq_final");
-    if (g) listaDatos = JSON.parse(g);
-  } catch (e) {}
-  pintarLista();
-
-  // 2. Iniciar Informe de Predicación
-  try { const saved = localStorage.getItem('informePredicacionDataV17') || localStorage.getItem('informePredicacionDataV16'); if (saved) state = { ...state, ...JSON.parse(saved) }; } catch (e) {}
-  if (!Array.isArray(state.visits)) state.visits = [];
-  if (!Array.isArray(state.logs)) state.logs = [];
-  const today = new Date().toISOString().split('T')[0];
-  document.getElementById('newDate').value = today;
-  document.getElementById('visDate').value = today;
-  setTurnoRadioUI(getDefaultTurnoByClock());
-  state.mes = (state.customMesText !== null && state.customMesText !== '') ? state.customMesText : formatMonthByOffset(state.monthOffset || 0);
-  document.getElementById('inpNombre').value = state.nombre || '';
-  document.getElementById('inpNombreInforme').value = state.nombre || '';
-  document.getElementById('filtroNombrePublicador').value = state.nombre || '';
-  document.getElementById('inpMesHoras').value = state.mes;
-  document.getElementById('inpMes').value = state.mes;
-  document.getElementById('inpParticipo').checked = state.participo;
-  document.getElementById('inpCursos').value = state.cursos || '';
-  document.getElementById('inpComentarios').value = state.comentarios || '';
-  setServiceRoleUI(state.serviceRole || 'Publicador');
-  attachHorizontalSwipe('swipeBoxHoras');
-  attachHorizontalSwipe('swipeBoxInforme');
-  onDateOrShiftChange(); renderLogs(); renderVisits(); syncCoursesCountFromVisits(); recalculateTotalHours(); drawReportCanvas(); startMasterAlarmWatcher();
-};
-// --- VIGILANTE AUTOMÁTICO DE NUEVAS ASIGNACIONES ---
 let idsAsignacionesVistas = new Set();
 let primeraCargaNube = true;
 
 async function vigilarNuevasAsignaciones() {
   const miNombre = (document.getElementById('filtroNombrePublicador').value || state.nombre || "").trim().toLowerCase();
-  if (!miNombre || !FIREBASE_URL || FIREBASE_URL === "TU_URL_DE_FIREBASE") return;
+  if (!miNombre || !navigator.onLine) return;
   try {
     const res = await fetch(FIREBASE_URL + "/asignaciones_publicadores.json");
     const data = await res.json();
@@ -1774,6 +1728,7 @@ async function vigilarNuevasAsignaciones() {
 
     if (hayNueva && ultimaAsignacion) {
       asignacionesNubeCache = mias;
+      localStorage.setItem('asignaciones_nube_cache', JSON.stringify(asignacionesNubeCache));
       filtrarAsignacionesLocal();
       showAlarmPopup(
         '📩 ¡Nueva Dirección Asignada!',
@@ -1790,11 +1745,6 @@ async function vigilarNuevasAsignaciones() {
   } catch (e) {}
 }
 
-if ("Notification" in window && Notification.permission === "default") {
-  Notification.requestPermission();
-}
-setInterval(vigilarNuevasAsignaciones, 15000);
- // --- COMPRESIÓN Y GESTIÓN DE FOTOS ---
 function comprimirImagen(file, callback) {
   if (!file) return callback("");
   const reader = new FileReader();
@@ -1847,6 +1797,55 @@ function quitarFotoVisita() {
   document.getElementById('visFotoPreview').innerHTML = '';
 }
 
+window.addEventListener('online', function() {
+  sincronizarColaCensoOffline();
+  cargarMisAsignacionesNube();
+});
+window.addEventListener('offline', function() {
+  actualizarBannerOfflineCenso();
+});
+
+window.onload = function() {
+  fechaHoy();
+  try {
+    var g = localStorage.getItem("censo_kaq_final");
+    if (g) listaDatos = JSON.parse(g);
+    var cola = localStorage.getItem("censo_kaq_cola_nube");
+    if (cola) colaPendienteNube = JSON.parse(cola);
+    var borr = localStorage.getItem("asignaciones_borrados_pendientes");
+    if (borr) borradosPendientesAsignaciones = JSON.parse(borr);
+  } catch (e) {}
+  actualizarBannerOfflineCenso();
+  pintarLista();
+  sincronizarColaCensoOffline();
+
+  try { const saved = localStorage.getItem('informePredicacionDataV17') || localStorage.getItem('informePredicacionDataV16'); if (saved) state = { ...state, ...JSON.parse(saved) }; } catch (e) {}
+  if (!Array.isArray(state.visits)) state.visits = [];
+  if (!Array.isArray(state.logs)) state.logs = [];
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('newDate').value = today;
+  document.getElementById('visDate').value = today;
+  setTurnoRadioUI(getDefaultTurnoByClock());
+  state.mes = (state.customMesText !== null && state.customMesText !== '') ? state.customMesText : formatMonthByOffset(state.monthOffset || 0);
+  document.getElementById('inpNombre').value = state.nombre || '';
+  document.getElementById('inpNombreInforme').value = state.nombre || '';
+  document.getElementById('filtroNombrePublicador').value = state.nombre || '';
+  document.getElementById('inpMesHoras').value = state.mes;
+  document.getElementById('inpMes').value = state.mes;
+  document.getElementById('inpParticipo').checked = state.participo;
+  document.getElementById('inpCursos').value = state.cursos || '';
+  document.getElementById('inpComentarios').value = state.comentarios || '';
+  setServiceRoleUI(state.serviceRole || 'Publicador');
+  attachHorizontalSwipe('swipeBoxHoras');
+  attachHorizontalSwipe('swipeBoxInforme');
+  onDateOrShiftChange(); renderLogs(); renderVisits(); syncCoursesCountFromVisits(); recalculateTotalHours(); drawReportCanvas(); startMasterAlarmWatcher();
+  cargarMisAsignacionesNube();
+};
+
+if ("Notification" in window && Notification.permission === "default") {
+  Notification.requestPermission();
+}
+setInterval(vigilarNuevasAsignaciones, 15000);
 </script>
 </body>
 </html>
