@@ -413,9 +413,10 @@
         </div>
         <div class="form-group" style="margin-bottom:8px;">
           <input type="text" id="filtroNombrePublicador" placeholder="Escribe tu nombre para ver tus asignaciones..." oninput="filtrarAsignacionesLocal()">
+                <div class="form-group" style="margin-bottom:8px;">
+          <input type="text" id="filtroNombrePublicador" placeholder="Escribe tu nombre para ver tus asignaciones..." oninput="syncNombre(this.value)">
         </div>
-        <div id="listaAsignacionesNube" style="font-size:0.85rem; color:#334155;">Escribe tu nombre arriba y presiona "Actualizar" para ver las direcciones asignadas a ti.</div>
-      </div>
+
 
       <div class="p-card">
         <div class="card-title"><span id="visitFormTitle">Nueva Revisita / Curso</span><span class="badge-auto" id="visitCounterBadge">0 registros</span></div>
@@ -1251,11 +1252,13 @@ function switchTab(tabName, btn) {
 }
 function syncNombre(val) {
   state.nombre = val;
-  document.getElementById('inpNombre').value = val;
-  document.getElementById('inpNombreInforme').value = val;
-  document.getElementById('filtroNombrePublicador').value = val;
+  if (document.getElementById('inpNombre').value !== val) document.getElementById('inpNombre').value = val;
+  if (document.getElementById('inpNombreInforme').value !== val) document.getElementById('inpNombreInforme').value = val;
+  if (document.getElementById('filtroNombrePublicador').value !== val) document.getElementById('filtroNombrePublicador').value = val;
   persist(); drawReportCanvas(); filtrarAsignacionesLocal();
+  if (val.trim()) vigilarNuevasAsignaciones();
 }
+
 function setServiceRoleUI(role) {
   state.serviceRole = role;
   document.querySelectorAll('input[name="roleRadio"]').forEach(r => { r.checked = (r.value === role); });
@@ -1971,9 +1974,11 @@ window.onload = function() {
   setServiceRoleUI(state.serviceRole || 'Publicador');
   attachHorizontalSwipe('swipeBoxHoras');
   attachHorizontalSwipe('swipeBoxInforme');
-  onDateOrShiftChange(); renderLogs(); renderVisits(); syncCoursesCountFromVisits(); recalculateTotalHours(); drawReportCanvas(); startMasterAlarmWatcher();
+    onDateOrShiftChange(); renderLogs(); renderVisits(); syncCoursesCountFromVisits(); recalculateTotalHours(); drawReportCanvas(); startMasterAlarmWatcher();
   cargarMisAsignacionesNube();
+  vigilarNuevasAsignaciones();
 };
+
 
 setInterval(vigilarNuevasAsignaciones, 15000);
 
