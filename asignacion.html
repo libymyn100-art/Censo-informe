@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mercados y Territorios - Asignación</title>
+    <link rel="icon" type="image/png" href="mercados-favicon-64.png">
+    <link rel="apple-touch-icon" href="icono-asignacion.png">
+    <link rel="manifest" href="mercados-manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --whatsapp: #25D366;
+            --maps: #ea4335;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #1f2937;
+            --border: #d1d5db;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 16px;
+            padding-bottom: 50px;
+        }
+        .container { max-width: 600px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 18px; }
+        header h1 { margin: 0; color: var(--primary); font-size: 1.65rem; }
+        .offline-banner {
+            display: none;
+            background: #fff7ed;
+            border: 2px solid #f97316;
+            color: #9a3412;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            text-align: center;
+        }
+        .push-banner {
+            background: #eff6ff;
+            border: 1px solid #93c5fd;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+        }
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            cursor: pointer;
+        }
+        .card h2 { margin: 0 0 8px 0; font-size: 1.25rem; color: var(--primary); }
+        .card p { margin: 0; color: #4b5563; font-size: 0.95rem; }
+        .section {
+            display: none;
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 16px;
+        }
+        .section.active { display: block; }
+        .censo-box {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border: 2px solid #93c5fd;
+            margin-top: 20px;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            box-sizing: border-box;
+        }
+        .btn-primary { background: var(--primary); color: white; width: 100%; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-save-later { background: #4f46e5; color: white; width: 100%; margin-bottom: 8px; }
+        .btn-save-later:hover { background: #4338ca; }
+        .btn-secondary { background: #e5e7eb; color: var(--text); margin-bottom: 16px; }
+        .btn-search-maps { background: var(--maps); color: white; width: 100%; margin-top: 8px; }
+        .btn-whatsapp { background: var(--whatsapp); color: white; padding: 6px 10px; font-size: 0.85rem; }
+        .btn-maps { background: var(--maps); color: white; padding: 6px 10px; font-size: 0.85rem; }
+        .btn-edit { background: #f59e0b; color: white; padding: 6px 10px; font-size: 0.85rem; }
+        .btn-send-sm { background: #059669; color: white; padding: 6px 10px; font-size: 0.85rem; }
+        .btn-delete { background: #ef4444; color: white; padding: 6px 10px; font-size: 0.85rem; }
+        .btn-cloud { background: #059669; color: white; width: 100%; margin-top: 8px; }
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        .img-box {
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+        .img-preview {
+            width: 100%;
+            max-height: 210px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-top: 8px;
+            cursor: zoom-in;
+            border: 1px solid #cbd5e1;
+        }
+        .img-hint { font-size: 0.8rem; color: #2563eb; margin-top: 4px; font-weight: 600; }
+        .record-item {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 12px;
+            background: #f9fafb;
+        }
+        .record-header { font-weight: bold; font-size: 1.05rem; color: var(--primary); margin-bottom: 4px; }
+        .record-sub { font-size: 0.9rem; color: #374151; margin-top: 4px; word-break: break-word; }
+        .record-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .assign-panel {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        .badge-sender {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+        .badge-status-pend {
+            display: inline-block;
+            background: #fef3c7;
+            color: #92400e;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-left: 6px;
+        }
+        .badge-status-cola {
+            display: inline-block;
+            background: #ffedd5;
+            color: #9a3412;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-left: 6px;
+        }
+        .badge-status-sent {
+            display: inline-block;
+            background: #d1fae5;
+            color: #065f46;
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-left: 6px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.55);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            box-sizing: border-box;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+        .modal-actions .btn { flex: 1; }
+        .zoom-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.92);
+            z-index: 2000;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .zoom-modal.active { display: flex; }
+        .zoom-controls {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 8px;
+            z-index: 2001;
+        }
+        .zoom-btn {
+            background: white;
+            color: #111827;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .zoom-btn-close { background: #ef4444; color: white; }
+        .zoom-viewport {
+            width: 96%;
+            height: 86%;
+            overflow: auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #zoom-img-target {
+            max-width: 100%;
+            max-height: 100%;
+            transition: transform 0.2s ease;
+            transform-origin: center center;
+            cursor: zoom-in;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Mercados y Territorios</h1>
+    </header>
+
+    <div id="offline-banner-asig" class="offline-banner"></div>
+
+    <div class="push-banner">
+        <span id="push-status-asig">🔔 Avisos automáticos del Censo</span>
+        <button type="button" class="btn" style="background:#2563eb; color:white; padding:6px 10px; font-size:0.8rem;" onclick="activarNotificacionesMercados()">Activar avisos</button>
+    </div>
+
+    <div id="home-menu">
+        <div class="card" onclick="showSection('territorios-sec')">
+            <h2>📍 19 Territorios</h2>
+            <p>Ver mapa del territorio, guardar o editar direcciones y enviar asignaciones</p>
+        </div>
+
+        <div class="card" onclick="showSection('mercados-sec')">
+            <h2>🏪 Mercados de la Capital</h2>
+            <p>Foto de referencia, registro, edición y seguimiento en mercados</p>
+        </div>
+    </div>
+
+    <div id="territorios-sec" class="section">
+        <button class="btn btn-secondary" onclick="showHome()">← Volver al inicio</button>
+        <h3>Nuevo Registro - Territorio</h3>
+
+        <div class="form-group">
+            <label for="terr-select">Seleccione el Territorio:</label>
+            <select id="terr-select" onchange="cargarImagenTerritorioActual()"></select>
+        </div>
+
+        <div class="img-box">
+            <label for="terr-img-input" style="margin-bottom:6px; color:#1e3a8a;">🗺️ Mapa del Territorio seleccionado:</label>
+            <input type="file" id="terr-img-input" accept="image/*" onchange="guardarImagenEntidad('terr', this)" style="font-size:0.85rem; padding:6px;">
+            <div id="terr-img-wrapper" style="display:none;">
+                <img id="terr-img-preview" class="img-preview" src="" alt="Mapa del Territorio" onclick="abrirZoom(this.src)">
+                <div class="img-hint">🔍 Toca la imagen para ampliarla</div>
+                <button type="button" class="btn btn-delete" style="margin-top:6px; font-size:0.78rem; padding:4px 8px;" onclick="borrarImagenEntidad('terr')">🗑 Quitar mapa</button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="terr-ubicacion">Dirección, teléfono o enlace de ubicación:</label>
+            <input type="text" id="terr-ubicacion" placeholder="Pega aquí una dirección o enlace de ubicación">
+            <button type="button" class="btn btn-search-maps" onclick="buscarEnMaps('terr-ubicacion')">
+                🗺️ Buscar en Google Maps
+            </button>
+        </div>
+
+        <div class="form-group">
+            <label for="terr-asignado">Asignado a (Opcional si solo vas a guardar):</label>
+            <input type="text" id="terr-asignado" placeholder="Nombre del publicador">
+        </div>
+
+        <div class="form-group">
+            <label for="terr-asignado-por">Asignado por (Obligatorio para enviar):</label>
+            <input type="text" id="terr-asignado-por" placeholder="Tu nombre (quien envía la asignación)">
+        </div>
+
+        <div class="form-group">
+            <label for="terr-fecha">Fecha:</label>
+            <input type="date" id="terr-fecha">
+        </div>
+
+        <button class="btn btn-save-later" onclick="guardarRegistro('Territorio', false)">💾 Solo Guardar (Para editar o enviar después)</button>
+        <button class="btn btn-primary" onclick="guardarRegistro('Territorio', true)">🚀 Guardar y Enviar Dirección Ahora</button>
+
+        <h3 style="margin-top: 24px;">Direcciones Guardadas (Territorios y Censo):</h3>
+        <div id="lista-territorios"></div>
+    </div>
+
+    <div id="mercados-sec" class="section">
+        <button class="btn btn-secondary" onclick="showHome()">← Volver al inicio</button>
+        <h3>Nuevo Registro - Mercado</h3>
+
+        <div class="form-group">
+            <label for="mercado-select">Seleccione el Mercado (Ciudad Capital):</label>
+            <select id="mercado-select" onchange="seleccionarMercadoLista()">
+                <option value="">-- Seleccione de la lista o escríbalo abajo --</option>
+                <option value="Mercado Central (Zona 1)">Mercado Central (Zona 1)</option>
+                <option value="Mercado Colón (Zona 1)">Mercado Colón (Zona 1)</option>
+                <option value="Mercado Sur 2 (Zona 1)">Mercado Sur 2 (Zona 1)</option>
+                <option value="Mercado El Guarda (Zona 11)">Mercado El Guarda (Zona 11)</option>
+                <option value="Mercado La Terminal (Zona 4)">Mercado La Terminal (Zona 4)</option>
+                <option value="Mercado La Palmita (Zona 5)">Mercado La Palmita (Zona 5)</option>
+                <option value="Mercado San Martín (Zona 6)">Mercado San Martín (Zona 6)</option>
+                <option value="Mercado La Parroquia (Zona 6)">Mercado La Parroquia (Zona 6)</option>
+                <option value="Mercado El Gallito (Zona 3)">Mercado El Gallito (Zona 3)</option>
+                <option value="Mercado Cervantes (Zona 3)">Mercado Cervantes (Zona 3)</option>
+                <option value="Mercado La Reformita (Zona 12)">Mercado La Reformita (Zona 12)</option>
+                <option value="Mercado Santa Fe (Zona 13)">Mercado Santa Fe (Zona 13)</option>
+                <option value="Mercado La Florida (Zona 19)">Mercado La Florida (Zona 19)</option>
+                <option value="Mercado El Tierrero (Zona 18)">Mercado El Tierrero (Zona 18)</option>
+                <option value="Mercado Atlántida (Zona 18)">Mercado Atlántida (Zona 18)</option>
+                <option value="Mercado Bethania (Zona 7)">Mercado Bethania (Zona 7)</option>
+                <option value="Mercado Roosevelt (Zona 11)">Mercado Roosevelt (Zona 11)</option>
+                <option value="Mercado Cantonal (Zona 21)">Mercado Cantonal (Zona 21)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="merc-nombre-texto">Nombre del Mercado:</label>
+            <input type="text" id="merc-nombre-texto" oninput="cargarImagenMercadoActual()" placeholder="Escribe o selecciona el nombre del mercado">
+            <button type="button" class="btn btn-search-maps" onclick="buscarEnMaps('merc-nombre-texto')">
+                🗺️ Buscar mercado en Google Maps
+            </button>
+        </div>
+
+        <div class="img-box">
+            <label for="merc-img-input" style="margin-bottom:6px; color:#1e3a8a;">📸 Foto o Mapa del Mercado:</label>
+            <input type="file" id="merc-img-input" accept="image/*" onchange="guardarImagenEntidad('merc', this)" style="font-size:0.85rem; padding:6px;">
+            <div id="merc-img-wrapper" style="display:none;">
+                <img id="merc-img-preview" class="img-preview" src="" alt="Foto del Mercado" onclick="abrirZoom(this.src)">
+                <div class="img-hint">🔍 Toca la foto para ampliarla</div>
+                <button type="button" class="btn btn-delete" style="margin-top:6px; font-size:0.78rem; padding:4px 8px;" onclick="borrarImagenEntidad('merc')">🗑 Quitar foto</button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="merc-ubicacion">Ubicación / Local / Teléfono o Maps:</label>
+            <input type="text" id="merc-ubicacion" placeholder="Ej. Entrada principal, Local 45, teléfono o enlace">
+        </div>
+
+        <div class="form-group">
+            <label for="merc-asignado">Asignado a (Opcional si solo vas a guardar):</label>
+            <input type="text" id="merc-asignado" placeholder="Nombre del publicador">
+        </div>
+
+        <div class="form-group">
+            <label for="merc-asignado-por">Asignado por (Obligatorio para enviar):</label>
+            <input type="text" id="merc-asignado-por" placeholder="Tu nombre (quien envía la asignación)">
+        </div>
+
+        <div class="form-group">
+            <label for="merc-fecha">Fecha:</label>
+            <input type="date" id="merc-fecha">
+        </div>
+
+        <button class="btn btn-save-later" onclick="guardarRegistro('Mercado', false)">💾 Solo Guardar (Para editar o enviar después)</button>
+        <button class="btn btn-primary" onclick="guardarRegistro('Mercado', true)">🚀 Guardar y Enviar Registro Ahora</button>
+
+        <h3 style="margin-top: 24px;">Registros Guardados de Mercados:</h3>
+        <div id="lista-mercados"></div>
+    </div>
+
+    <div class="censo-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="margin:0; color:#1e3a8a;">📥 Direcciones Recibidas del Censo</h3>
+            <button type="button" class="btn" style="background:#dbeafe; color:#1e40af; padding:6px 10px; font-size:0.8rem;" onclick="cargarBuzonCenso()">🔄 Actualizar</button>
+        </div>
+        <p style="font-size:0.85rem; color:#4b5563; margin-bottom:12px;">Puedes <strong>editar</strong> los datos, <strong>guardarlos</strong> para enviarlos después o asignarlos de inmediato:</p>
+        <div id="lista-censo-recibidos"><p style="text-align:center; color:#6b7280; font-size:0.9rem;">Cargando registros del censo...</p></div>
+    </div>
+</div>
+
+<div id="edit-modal" class="modal">
+    <div class="modal-content">
+        <h3>✏ Editar Registro Guardado</h3>
+        <input type="hidden" id="edit-id">
+        <div class="form-group">
+            <label for="edit-tipo">Guardar en sección:</label>
+            <select id="edit-tipo">
+                <option value="Territorio">Territorios / Censo</option>
+                <option value="Mercado">Mercados</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="edit-nombre">Territorio / Mercado / Nombre:</label>
+            <input type="text" id="edit-nombre">
+        </div>
+        <div class="form-group">
+            <label for="edit-ubicacion">Dirección, teléfono o enlace de ubicación:</label>
+            <input type="text" id="edit-ubicacion">
+        </div>
+        <div class="form-group">
+            <label for="edit-observaciones">Detalles / Publicación / Idioma:</label>
+            <input type="text" id="edit-observaciones">
+        </div>
+        <div class="form-group">
+            <label for="edit-asignado">Asignado a:</label>
+            <input type="text" id="edit-asignado">
+        </div>
+        <div class="form-group">
+            <label for="edit-asignado-por">Asignado por:</label>
+            <input type="text" id="edit-asignado-por">
+        </div>
+        <div class="form-group">
+            <label for="edit-fecha">Fecha:</label>
+            <input type="date" id="edit-fecha">
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" style="margin-bottom:0;" onclick="cerrarModal()">Cancelar</button>
+            <button class="btn btn-primary" onclick="guardarEdicion()">💾 Guardar Cambios</button>
+        </div>
+    </div>
+</div>
+
+<div id="edit-censo-modal" class="modal">
+    <div class="modal-content">
+        <h3>✏ Editar Dato Recibido del Censo</h3>
+        <input type="hidden" id="ec-key">
+        <div class="form-group">
+            <label for="ec-nom">Nombre de la persona:</label>
+            <input type="text" id="ec-nom">
+        </div>
+        <div class="form-group">
+            <label for="ec-idk">Idioma Kaqchikel:</label>
+            <input type="text" id="ec-idk">
+        </div>
+        <div class="form-group">
+            <label for="ec-dep">Departamento:</label>
+            <input type="text" id="ec-dep">
+        </div>
+        <div class="form-group">
+            <label for="ec-mun">Municipio:</label>
+            <input type="text" id="ec-mun">
+        </div>
+        <div class="form-group">
+            <label for="ec-dir">Dirección / Referencia:</label>
+            <input type="text" id="ec-dir">
+        </div>
+        <div class="form-group">
+            <label for="ec-tel">Teléfono:</label>
+            <input type="text" id="ec-tel">
+        </div>
+        <div class="form-group">
+            <label for="ec-pub">Publicación entregada:</label>
+            <input type="text" id="ec-pub">
+        </div>
+        <div class="form-group">
+            <label for="ec-ubi">Enlace de Google Maps / GPS:</label>
+            <input type="text" id="ec-ubi">
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" style="margin-bottom:0;" onclick="cerrarModalCenso()">Cancelar</button>
+            <button class="btn btn-primary" onclick="guardarEdicionCenso()">💾 Actualizar Dato</button>
+        </div>
+    </div>
+</div>
+
+<div id="zoom-modal" class="zoom-modal">
+    <div class="zoom-controls">
+        <button type="button" class="zoom-btn" onclick="ajustarZoom(0.5)">➕ Acercar</button>
+        <button type="button" class="zoom-btn" onclick="ajustarZoom(-0.5)">➖ Alejar</button>
+        <button type="button" class="zoom-btn zoom-btn-close" onclick="cerrarZoom()">✖ Cerrar</button>
+    </div>
+    <div class="zoom-viewport">
+        <img id="zoom-img-target" src="" alt="Vista ampliada" onclick="alternarZoomToque()">
+    </div>
+</div>
+
+<script>
+    const FIREBASE_URL = "https://predicacion--kaqchikel-default-rtdb.firebaseio.com";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyA8Pt8IFSB_kUP-tH13IyPxgxiQ-wqz2B0",
+        authDomain: "predicacion--kaqchikel.firebaseapp.com",
+        databaseURL: "https://predicacion--kaqchikel-default-rtdb.firebaseio.com",
+        projectId: "predicacion--kaqchikel",
+        storageBucket: "predicacion--kaqchikel.firebasestorage.app",
+        messagingSenderId: "1015476054602",
+        appId: "1:1015476054602:web:b47d276f701e6d637c54b3",
+        measurementId: "G-JBN5G7C31N"
+    };
+    const VAPID_KEY = "BBjBhOE7750Hs_5Da3ukqoD58mlzvO8CADjyMKX9mU771lIn4TftecEPEePDuM4jhMdXWOBZlazu1APP-UaoNAw";
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('mercados-sw.js');
+    }
+
+    async function activarNotificacionesMercados() {
+        try {
+            if (!("Notification" in window)) return alert("Este navegador no soporta notificaciones.");
+            const perm = await Notification.requestPermission();
+            if (perm !== "granted") return alert("Debes permitir las notificaciones en el navegador.");
+
+            const reg = await navigator.serviceWorker.ready;
+            if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+            const messaging = firebase.messaging();
+            const token = await messaging.getToken({ vapidKey: VAPID_KEY, serviceWorkerRegistration: reg });
+
+            if (token) {
+                const tokenId = token.slice(-24).replace(/[^a-zA-Z0-9]/g, "_");
+                await fetch(`${FIREBASE_URL}/fcm_tokens/mercados/${tokenId}.json`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ token: token, updatedAt: Date.now() })
+                });
+                localStorage.setItem("mercados_push_activo", "1");
+                document.getElementById("push-status-asig").innerText = "✅ Avisos activos en este dispositivo";
+                alert("✅ Notificaciones activadas correctamente para Mercados y Territorios.");
+            }
+        } catch (e) {
+            alert("⚠️ No se pudo registrar el token de notificaciones: " + e.message);
+        }
+    }
+
+    if (localStorage.getItem("mercados_push_activo") === "1" && Notification.permission === "granted") {
+        document.getElementById("push-status-asig").innerText = "✅ Avisos activos en este dispositivo";
+    }
+
+    const terrSelect = document.getElementById('terr-select');
+    for (let i = 1; i <= 19; i++) {
+        let opt = document.createElement('option');
+        opt.value = 'Territorio #' + i;
+        opt.textContent = 'Territorio #' + i;
+        terrSelect.appendChild(opt);
+    }
+
+    const hoy = new Date().toISOString().split('T')[0];
+    document.getElementById('terr-fecha').value = hoy;
+    document.getElementById('merc-fecha').value = hoy;
+
+    function showSection(id) {
+        document.getElementById('home-menu').style.display = 'none';
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if (id === 'territorios-sec') cargarImagenTerritorioActual();
+        if (id === 'mercados-sec') cargarImagenMercadoActual();
+        renderizarRegistros();
+    }
+
+    function showHome() {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById('home-menu').style.display = 'block';
+    }
+
+    function obtenerClaveImagen(tipo) {
+        if (tipo === 'terr') {
+            return 'img_mapa_' + document.getElementById('terr-select').value;
+        } else {
+            const nombreMerc = document.getElementById('merc-nombre-texto').value.trim().toLowerCase();
+            return nombreMerc ? 'img_mercado_' + nombreMerc : null;
+        }
+    }
+
+    function cargarImagenTerritorioActual() {
+        const clave = obtenerClaveImagen('terr');
+        const dataUrl = localStorage.getItem(clave);
+        const wrapper = document.getElementById('terr-img-wrapper');
+        const img = document.getElementById('terr-img-preview');
+        document.getElementById('terr-img-input').value = '';
+        if (dataUrl) { img.src = dataUrl; wrapper.style.display = 'block'; }
+        else { img.src = ''; wrapper.style.display = 'none'; }
+    }
+
+    function cargarImagenMercadoActual() {
+        const clave = obtenerClaveImagen('merc');
+        const dataUrl = clave ? localStorage.getItem(clave) : null;
+        const wrapper = document.getElementById('merc-img-wrapper');
+        const img = document.getElementById('merc-img-preview');
+        if (dataUrl) { img.src = dataUrl; wrapper.style.display = 'block'; }
+        else { img.src = ''; wrapper.style.display = 'none'; }
+    }
+
+    function guardarImagenEntidad(tipo, input) {
+        const archivo = input.files[0];
+        if (!archivo) return;
+        const clave = obtenerClaveImagen(tipo);
+        if (!clave) {
+            alert("⚠️ Selecciona o escribe primero el nombre del mercado antes de subir su foto.");
+            input.value = '';
+            return;
+        }
+        const lector = new FileReader();
+        lector.onload = function(e) {
+            const imgTemp = new Image();
+            imgTemp.onload = function() {
+                const canvas = document.createElement('canvas');
+                const MAX_ANCHO = 1100;
+                let w = imgTemp.width, h = imgTemp.height;
+                if (w > MAX_ANCHO) { h *= MAX_ANCHO / w; w = MAX_ANCHO; }
+                canvas.width = w; canvas.height = h;
+                canvas.getContext('2d').drawImage(imgTemp, 0, 0, w, h);
+                try {
+                    localStorage.setItem(clave, canvas.toDataURL('image/jpeg', 0.78));
+                    if (tipo === 'terr') cargarImagenTerritorioActual();
+                    else cargarImagenMercadoActual();
+                } catch (err) {
+                    alert("⚠️ La imagen es muy pesada para la memoria del navegador.");
+                }
+            };
+            imgTemp.src = e.target.result;
+        };
+        lector.readAsDataURL(archivo);
+    }
+
+    function borrarImagenEntidad(tipo) {
+        if (!confirm("¿Quitar esta imagen guardada?")) return;
+        const clave = obtenerClaveImagen(tipo);
+        if (clave) localStorage.removeItem(clave);
+        if (tipo === 'terr') cargarImagenTerritorioActual();
+        else cargarImagenMercadoActual();
+    }
+
+    let escalaZoom = 1;
+    function abrirZoom(src) {
+        if (!src) return;
+        escalaZoom = 1;
+        const target = document.getElementById('zoom-img-target');
+        target.src = src; target.style.transform = 'scale(1)';
+        document.getElementById('zoom-modal').classList.add('active');
+    }
+    function ajustarZoom(delta) {
+        escalaZoom = Math.min(Math.max(1, escalaZoom + delta), 4);
+        document.getElementById('zoom-img-target').style.transform = 'scale(' + escalaZoom + ')';
+    }
+    function alternarZoomToque() {
+        escalaZoom = escalaZoom === 1 ? 2.2 : 1;
+        document.getElementById('zoom-img-target').style.transform = 'scale(' + escalaZoom + ')';
+    }
+    function cerrarZoom() { document.getElementById('zoom-modal').classList.remove('active'); }
+
+    function seleccionarMercadoLista() {
+        const select = document.getElementById('mercado-select');
+        if (select.value) {
+            document.getElementById('merc-nombre-texto').value = select.value;
+            document.getElementById('merc-img-input').value = '';
+            cargarImagenMercadoActual();
+        }
+    }
+
+    function extraerUrl(texto) {
+        if (!texto) return null;
+        const match = texto.match(/(https?:\/\/[^\s]+)/);
+        return match ? match[0] : null;
+    }
+
+    function buscarEnMaps(inputId) {
+        const valor = document.getElementById(inputId).value.trim();
+        if (!valor) return alert("Por favor escribe o pega primero la dirección o el nombre del mercado.");
+        const urlDirecta = extraerUrl(valor);
+        window.location.href = urlDirecta ? urlDirecta : "geo:0,0?q=" + encodeURIComponent(valor + ", Ciudad de Guatemala");
+    }
+
+    let registros = JSON.parse(localStorage.getItem('predicacion_registros')) || [];
+    let colaOfflineAsig = JSON.parse(localStorage.getItem('predicacion_cola_offline')) || [];
+    let sincronizandoAsig = false;
+
+    function guardarEstadoLocalAsig() {
+        localStorage.setItem('predicacion_registros', JSON.stringify(registros));
+        localStorage.setItem('predicacion_cola_offline', JSON.stringify(colaOfflineAsig));
+        actualizarBannerOfflineAsig();
+    }
+
+    function actualizarBannerOfflineAsig() {
+        const banner = document.getElementById('offline-banner-asig');
+        if (!navigator.onLine) {
+            banner.style.display = 'block';
+            banner.innerText = `📴 Sin internet: Puedes guardar y enviar; se subirá solo al reconectarte (${colaOfflineAsig.length} pendiente(s)).`;
+        } else if (colaOfflineAsig.length > 0) {
+            banner.style.display = 'block';
+            banner.innerText = `🔄 Sincronizando ${colaOfflineAsig.length} asignación(es) pendiente(s)...`;
+        } else {
+            banner.style.display = 'none';
+        }
+    }
+
+    async function enviarAPublicadorNubeConId(idUnico, datosAsignacion) {
+        if (!navigator.onLine) return false;
+        try {
+            const res = await fetch(`${FIREBASE_URL}/asignaciones_publicadores/asig_${idUnico}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(datosAsignacion)
+            });
+            return res.ok;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function encolarAsignacionOffline(idUnico, payload) {
+        const idxCola = colaOfflineAsig.findIndex(item => item.idUnico === idUnico);
+        if (idxCola >= 0) colaOfflineAsig[idxCola] = { idUnico, payload };
+        else colaOfflineAsig.push({ idUnico, payload });
+    }
+
+    async function sincronizarColaOfflineAsig() {
+        actualizarBannerOfflineAsig();
+        if (!navigator.onLine || colaOfflineAsig.length === 0 || sincronizandoAsig) return;
+        sincronizandoAsig = true;
+
+        const pendientes = [];
+        let subidos = 0;
+
+        for (const item of colaOfflineAsig) {
+            const ok = await enviarAPublicadorNubeConId(item.idUnico, item.payload);
+            if (ok) {
+                subidos++;
+                const regIdx = registros.findIndex(r => r.id === item.idUnico);
+                if (regIdx !== -1) {
+                    registros[regIdx].enviado = true;
+                    registros[regIdx].enCola = false;
+                }
+            } else {
+                pendientes.push(item);
+            }
+        }
+
+        colaOfflineAsig = pendientes;
+        sincronizandoAsig = false;
+        guardarEstadoLocalAsig();
+        renderizarRegistros();
+        if (subidos > 0) alert(`✅ Se sincronizaron automáticamente ${subidos} asignación(es) pendientes.`);
+    }
+
+    async function guardarRegistro(tipo, enviarInmediato) {
+        let nombre, ubicacion, asignado, asignadoPor, fecha;
+
+        if (tipo === 'Territorio') {
+            nombre = document.getElementById('terr-select').value;
+            ubicacion = document.getElementById('terr-ubicacion').value.trim();
+            asignado = document.getElementById('terr-asignado').value.trim();
+            asignadoPor = document.getElementById('terr-asignado-por').value.trim();
+            fecha = document.getElementById('terr-fecha').value;
+            if (!ubicacion) return alert("Por favor ingresa la dirección, teléfono o enlace de ubicación.");
+        } else {
+            nombre = document.getElementById('merc-nombre-texto').value.trim();
+            if (!nombre) return alert("Por favor selecciona o escribe el nombre del mercado.");
+            ubicacion = document.getElementById('merc-ubicacion').value.trim();
+            asignado = document.getElementById('merc-asignado').value.trim();
+            asignadoPor = document.getElementById('merc-asignado-por').value.trim();
+            fecha = document.getElementById('merc-fecha').value;
+        }
+
+        if (enviarInmediato) {
+            if (!asignado) return alert("Por favor indica a quién está asignado para poder enviarlo.");
+            if (!asignadoPor) return alert("⚠️ El campo 'Asignado por' es obligatorio para enviar. Escribe tu nombre.");
+        }
+
+        const idRegistro = Date.now();
+        let enviadoNube = false;
+        let enColaNube = false;
+
+        if (enviarInmediato) {
+            const payload = {
+                nombrePersona: nombre,
+                direccion: ubicacion || nombre,
+                mapLink: extraerUrl(ubicacion) || "",
+                publicacion: "",
+                observaciones: "Asignación de " + tipo + " (" + nombre + ") - Fecha: " + fecha,
+                asignadoA: asignado,
+                asignadoPor: asignadoPor,
+                fechaEnvio: fecha
+            };
+            enviadoNube = await enviarAPublicadorNubeConId(idRegistro, payload);
+            if (!enviadoNube) {
+                encolarAsignacionOffline(idRegistro, payload);
+                enColaNube = true;
+            }
+        }
+
+        const nuevo = {
+            id: idRegistro,
+            tipo: tipo,
+            nombre: nombre,
+            ubicacion: ubicacion || 'Sin detalles adicionales',
+            observaciones: "",
+            publicacion: "",
+            asignado: asignado,
+            asignadoPor: asignadoPor,
+            fecha: fecha,
+            enviado: enviadoNube,
+            enCola: enColaNube
+        };
+
+        registros.unshift(nuevo);
+        guardarEstadoLocalAsig();
+
+        if (tipo === 'Territorio') {
+            document.getElementById('terr-ubicacion').value = '';
+            document.getElementById('terr-asignado').value = '';
+        } else {
+            document.getElementById('mercado-select').value = '';
+            document.getElementById('merc-nombre-texto').value = '';
+            document.getElementById('merc-ubicacion').value = '';
+            document.getElementById('merc-asignado').value = '';
+            cargarImagenMercadoActual();
+        }
+
+        renderizarRegistros();
+        if (enviadoNube) {
+            alert("✅ Guardado y enviado automáticamente a " + asignado + " (Asignado por: " + asignadoPor + ").");
+        } else if (enColaNube) {
+            alert("📴 Sin internet: Guardado en cola. Se enviará automáticamente a " + asignado + " en cuanto te conectes.");
+        } else {
+            alert("💾 Guardado en tu lista local. Puedes editarlo o enviarlo cuando quieras.");
+        }
+    }
+
+    async function enviarRegistroGuardado(id) {
+        const index = registros.findIndex(r => r.id === id);
+        if (index === -1) return;
+        const reg = registros[index];
+
+        if (!reg.asignado || !reg.asignadoPor) {
+            alert("⚠️ Antes de enviar, toca '✏ Editar' para completar los campos 'Asignado a' y 'Asignado por'.");
+            abrirEditar(id);
+            return;
+        }
+
+        const payload = {
+            nombrePersona: reg.nombre,
+            direccion: reg.ubicacion || reg.nombre,
+            mapLink: extraerUrl(reg.ubicacion) || "",
+            publicacion: reg.publicacion || "",
+            observaciones: reg.observaciones || ("Asignación de " + reg.tipo + " (" + reg.nombre + ") - Fecha: " + reg.fecha),
+            asignadoA: reg.asignado,
+            asignadoPor: reg.asignadoPor,
+            fechaEnvio: reg.fecha || hoy
+        };
+
+        const ok = await enviarAPublicadorNubeConId(reg.id, payload);
+        if (ok) {
+            registros[index].enviado = true;
+            registros[index].enCola = false;
+            colaOfflineAsig = colaOfflineAsig.filter(c => c.idUnico !== reg.id);
+            guardarEstadoLocalAsig();
+            renderizarRegistros();
+            alert("🚀 Enviado correctamente a " + reg.asignado + ".");
+        } else {
+            registros[index].enCola = true;
+            encolarAsignacionOffline(reg.id, payload);
+            guardarEstadoLocalAsig();
+            renderizarRegistros();
+            alert("📴 Sin conexión: Quedó en cola y se enviará solo en cuanto regrese el internet.");
+        }
+    }
+
+    function renderizarRegistros() {
+        const listaTerr = document.getElementById('lista-territorios');
+        const listaMerc = document.getElementById('lista-mercados');
+        listaTerr.innerHTML = '';
+        listaMerc.innerHTML = '';
+
+        registros.forEach(function(reg) {
+            const urlDetectada = extraerUrl(reg.ubicacion);
+            let linkMaps = urlDetectada
+                ? urlDetectada
+                : (reg.tipo === 'Territorio'
+                    ? "geo:0,0?q=" + encodeURIComponent(reg.ubicacion + ", Ciudad de Guatemala")
+                    : "geo:0,0?q=" + encodeURIComponent(reg.nombre + ", Ciudad de Guatemala"));
+
+            const estadoBadge = reg.enviado
+                ? '<span class="badge-status-sent">✅ Enviado</span>'
+                : (reg.enCola
+                    ? '<span class="badge-status-cola">🕒 En cola (sin internet)</span>'
+                    : '<span class="badge-status-pend">⏳ Pendiente de envío</span>');
+
+            const obsHtml = reg.observaciones
+                ? '<div class="record-sub"><strong>Detalles:</strong> ' + reg.observaciones + '</div>'
+                : '';
+
+            const mensajeWA = "📋 *Asignación de Predicación*\n" +
+                "📍 *Lugar / Persona:* " + reg.nombre + "\n" +
+                "👤 *Asignado a:* " + (reg.asignado || 'Por asignar') + "\n" +
+                "✍️ *Asignado por:* " + (reg.asignadoPor || 'N/A') + "\n" +
+                "📅 *Fecha:* " + reg.fecha + "\n" +
+                "🏠 *Ubicación / Detalles:* " + reg.ubicacion + "\n" +
+                "🗺️ *Ver en Google Maps:* " + linkMaps;
+            const urlWA = "https://wa.me/?text=" + encodeURIComponent(mensajeWA);
+
+            const btnEnviarNube = !reg.enviado
+                ? '<button class="btn btn-send-sm" onclick="enviarRegistroGuardado(' + reg.id + ')">🚀 Enviar a Nube</button>'
+                : '<button class="btn btn-send-sm" style="background:#0284c7;" onclick="enviarRegistroGuardado(' + reg.id + ')">🔄 Reenviar</button>';
+
+            const html = '<div class="record-item">' +
+                '<div class="record-header">' + reg.nombre + estadoBadge + '</div>' +
+                '<div class="record-sub"><strong>Asignado a:</strong> ' + (reg.asignado || '<em>Sin asignar aún</em>') + ' | <strong>Asignado por:</strong> ' + (reg.asignadoPor || '<em>Pendiente</em>') + '</div>' +
+                '<div class="record-sub"><strong>Fecha:</strong> ' + reg.fecha + ' | <strong>Ubicación:</strong> ' + reg.ubicacion + '</div>' +
+                obsHtml +
+                '<div class="record-actions">' +
+                '<a href="' + linkMaps + '" target="_blank" class="btn btn-maps">🗺️ Maps</a>' +
+                '<a href="' + urlWA + '" target="_blank" class="btn btn-whatsapp">📲 WhatsApp</a>' +
+                '<button class="btn btn-edit" onclick="abrirEditar(' + reg.id + ')">✏ Editar</button>' +
+                btnEnviarNube +
+                '<button class="btn btn-delete" onclick="eliminarRegistro(' + reg.id + ')">🗑</button>' +
+                '</div>' +
+                '</div>';
+
+            if (reg.tipo === 'Territorio') listaTerr.innerHTML += html;
+            else listaMerc.innerHTML += html;
+        });
+    }
+
+    let buzonCensoData = {};
+
+    async function cargarBuzonCenso() {
+        const cont = document.getElementById('lista-censo-recibidos');
+        try {
+            const res = await fetch(FIREBASE_URL + "/buzon_censo.json");
+            const data = await res.json();
+            buzonCensoData = data || {};
+            const keys = Object.keys(buzonCensoData);
+            if (!keys.length) {
+                cont.innerHTML = "<p style='text-align:center; color:#6b7280; font-size:0.9rem;'>No hay direcciones pendientes enviadas desde el Censo.</p>";
+                return;
+            }
+            cont.innerHTML = keys.reverse().map(function(key) {
+                const r = buzonCensoData[key];
+                const mapBtn = r.ubi ? "<a href='" + r.ubi + "' target='_blank' class='btn btn-maps'>📍 Ver Ubicación</a>" : "";
+                const telTxt = (r.tel && r.tel !== 'N/A') ? "<div class='record-sub'><strong>Tel:</strong> " + r.tel + "</div>" : "";
+                const pubTxt = (r.pub && r.pub !== 'Ninguna') ? "<div class='record-sub'><strong>Publicación:</strong> " + r.pub + "</div>" : "";
+
+                return "<div class='record-item' style='border-left: 4px solid #2563eb;'>" +
+                    "<span class='badge-sender'>📤 Enviado por: " + (r.enviadoPor || 'No especificado') + "</span>" +
+                    "<div class='record-header'>" + (r.nom || 'Sin nombre') + " (" + (r.id_k || 'Kaqchikel') + ")</div>" +
+                    "<div class='record-sub'><strong>Ubicación:</strong> " + (r.dep || '') + ", " + (r.mun || '') + " - " + (r.dir || '') + "</div>" +
+                    telTxt + pubTxt +
+                    "<div class='record-actions' style='margin-top:8px;'>" +
+                        mapBtn +
+                        "<button type='button' class='btn btn-edit' onclick=\"abrirEditarCenso('" + key + "')\">✏ Editar Dato</button>" +
+                        "<button type='button' class='btn' style='background:#4f46e5; color:white; padding:6px 10px; font-size:0.85rem;' onclick=\"guardarCensoParaDespues('" + key + "')\">💾 Guardar para después</button>" +
+                    "</div>" +
+                    "<div class='assign-panel'>" +
+                        "<div class='form-group' style='margin-bottom:8px;'>" +
+                            "<label style='font-size:0.82rem;'>Asignado a (Publicador que recibirá):</label>" +
+                            "<input type='text' id='dest_" + key + "' placeholder='Nombre del publicador'>" +
+                        "</div>" +
+                        "<div class='form-group' style='margin-bottom:8px;'>" +
+                            "<label style='font-size:0.82rem; color:#1e40af;'>Asignado por (Obligatorio):</label>" +
+                            "<input type='text' id='rem_" + key + "' placeholder='Tu nombre (quien asigna)'>" +
+                        "</div>" +
+                        "<button type='button' class='btn btn-cloud' onclick=\"enviarCensoIndividual('" + key + "')\">🚀 Enviar a Informe de Predicación</button>" +
+                    "</div>" +
+                "</div>";
+            }).join('');
+        } catch (e) {
+            cont.innerHTML = "<p style='color:#dc2626;'>Sin conexión por ahora para cargar datos del censo.</p>";
+        }
+    }
+
+    function abrirEditarCenso(key) {
+        const r = buzonCensoData[key];
+        if (!r) return;
+        document.getElementById('ec-key').value = key;
+        document.getElementById('ec-nom').value = r.nom || '';
+        document.getElementById('ec-idk').value = r.id_k || '';
+        document.getElementById('ec-dep').value = r.dep || '';
+        document.getElementById('ec-mun').value = r.mun || '';
+        document.getElementById('ec-dir').value = r.dir || '';
+        document.getElementById('ec-tel').value = r.tel || '';
+        document.getElementById('ec-pub').value = r.pub || '';
+        document.getElementById('ec-ubi').value = r.ubi || '';
+        document.getElementById('edit-censo-modal').classList.add('active');
+    }
+
+    function cerrarModalCenso() { document.getElementById('edit-censo-modal').classList.remove('active'); }
+
+    async function guardarEdicionCenso() {
+        const key = document.getElementById('ec-key').value;
+        if (!buzonCensoData[key]) return;
+        const actualizado = {
+            ...buzonCensoData[key],
+            nom: document.getElementById('ec-nom').value.trim(),
+            id_k: document.getElementById('ec-idk').value.trim(),
+            dep: document.getElementById('ec-dep').value.trim(),
+            mun: document.getElementById('ec-mun').value.trim(),
+            dir: document.getElementById('ec-dir').value.trim(),
+            tel: document.getElementById('ec-tel').value.trim(),
+            pub: document.getElementById('ec-pub').value.trim(),
+            ubi: document.getElementById('ec-ubi').value.trim()
+        };
+        try {
+            const res = await fetch(FIREBASE_URL + "/buzon_censo/" + key + ".json", {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(actualizado)
+            });
+            if (res.ok) { cerrarModalCenso(); cargarBuzonCenso(); alert("✅ Datos actualizados correctamente."); }
+        } catch (e) { alert("❌ Error al actualizar los datos."); }
+    }
+
+    async function guardarCensoParaDespues(firebaseKey) {
+        const r = buzonCensoData[firebaseKey];
+        if (!r) return;
+        const asignadoA = document.getElementById("dest_" + firebaseKey).value.trim();
+        const asignadoPor = document.getElementById("rem_" + firebaseKey).value.trim();
+        const direccionCompleta = ((r.dep || '') + ", " + (r.mun || '') + " - " + (r.dir || '') + (r.ubi ? " " + r.ubi : "")).trim();
+        const obs = "Censo " + (r.id_k || '') + " | Tel: " + (r.tel || 'N/A') + " | Pub: " + (r.pub || 'Ninguna') + " | Enviado por: " + (r.enviadoPor || 'N/A');
+
+        registros.unshift({
+            id: Date.now(),
+            tipo: 'Territorio',
+            nombre: r.nom || 'Persona del Censo',
+            ubicacion: direccionCompleta,
+            publicacion: (r.pub && r.pub !== 'Ninguna') ? r.pub : '',
+            observaciones: obs,
+            asignado: asignadoA,
+            asignadoPor: asignadoPor,
+            fecha: hoy,
+            enviado: false,
+            enCola: false
+        });
+        guardarEstadoLocalAsig();
+        await fetch(FIREBASE_URL + "/buzon_censo/" + firebaseKey + ".json", { method: 'DELETE' });
+        cargarBuzonCenso();
+        renderizarRegistros();
+        alert("💾 Guardado en '19 Territorios -> Direcciones Guardadas'.");
+    }
+
+    async function enviarCensoIndividual(firebaseKey) {
+        const r = buzonCensoData[firebaseKey];
+        if (!r) return;
+        const asignadoA = document.getElementById("dest_" + firebaseKey).value.trim();
+        const asignadoPor = document.getElementById("rem_" + firebaseKey).value.trim();
+
+        if (!asignadoA) return alert("⚠️ Escribe el nombre del publicador en 'Asignado a'.");
+        if (!asignadoPor) return alert("⚠️ El campo 'Asignado por' es obligatorio. Escribe tu nombre.");
+
+        const idEnvio = Date.now();
+        const payload = {
+            nombrePersona: r.nom || 'Sin nombre',
+            direccion: (r.dep || '') + ", " + (r.mun || '') + " - " + (r.dir || ''),
+            mapLink: r.ubi || '',
+            publicacion: r.pub !== 'Ninguna' ? r.pub : '',
+            observaciones: "Censo " + (r.id_k || '') + " | Tel: " + (r.tel || 'N/A') + " | Enviado a censo por: " + (r.enviadoPor || 'N/A'),
+            asignadoA: asignadoA,
+            asignadoPor: asignadoPor,
+            fechaEnvio: hoy
+        };
+
+        const ok = await enviarAPublicadorNubeConId(idEnvio, payload);
+        if (ok) {
+            await fetch(FIREBASE_URL + "/buzon_censo/" + firebaseKey + ".json", { method: 'DELETE' });
+            alert("✅ Enviado automáticamente a " + asignadoA + " (Asignado por: " + asignadoPor + ").");
+            cargarBuzonCenso();
+        } else {
+            alert("❌ Error al enviar. Verifica tu conexión.");
+        }
+    }
+
+    function eliminarRegistro(id) {
+        if (confirm("¿Seguro que deseas eliminar este registro?")) {
+            registros = registros.filter(r => r.id !== id);
+            colaOfflineAsig = colaOfflineAsig.filter(c => c.idUnico !== id);
+            guardarEstadoLocalAsig();
+            renderizarRegistros();
+        }
+    }
+
+    function abrirEditar(id) {
+        const reg = registros.find(r => r.id === id);
+        if (!reg) return;
+        document.getElementById('edit-id').value = reg.id;
+        document.getElementById('edit-tipo').value = reg.tipo || 'Territorio';
+        document.getElementById('edit-nombre').value = reg.nombre;
+        document.getElementById('edit-ubicacion').value = reg.ubicacion;
+        document.getElementById('edit-observaciones').value = reg.observaciones || '';
+        document.getElementById('edit-asignado').value = reg.asignado || '';
+        document.getElementById('edit-asignado-por').value = reg.asignadoPor || '';
+        document.getElementById('edit-fecha').value = reg.fecha || hoy;
+        document.getElementById('edit-modal').classList.add('active');
+    }
+
+    function cerrarModal() { document.getElementById('edit-modal').classList.remove('active'); }
+
+    function guardarEdicion() {
+        const id = Number(document.getElementById('edit-id').value);
+        const index = registros.findIndex(r => r.id === id);
+        if (index !== -1) {
+            registros[index].tipo = document.getElementById('edit-tipo').value;
+            registros[index].nombre = document.getElementById('edit-nombre').value.trim();
+            registros[index].ubicacion = document.getElementById('edit-ubicacion').value.trim();
+            registros[index].observaciones = document.getElementById('edit-observaciones').value.trim();
+            registros[index].asignado = document.getElementById('edit-asignado').value.trim();
+            registros[index].asignadoPor = document.getElementById('edit-asignado-por').value.trim();
+            registros[index].fecha = document.getElementById('edit-fecha').value;
+            guardarEstadoLocalAsig();
+            renderizarRegistros();
+            cerrarModal();
+        }
+    }
+
+    window.addEventListener('online', sincronizarColaOfflineAsig);
+    window.addEventListener('offline', actualizarBannerOfflineAsig);
+
+    actualizarBannerOfflineAsig();
+    renderizarRegistros();
+    cargarBuzonCenso();
+    sincronizarColaOfflineAsig();
+
+    let idsCensoVistos = new Set();
+    let primeraCargaCenso = true;
+
+    function sonarAvisoCenso() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(880, ctx.currentTime);
+            gain.gain.setValueAtTime(0.3, ctx.currentTime);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(); osc.stop(ctx.currentTime + 0.6);
+        } catch (e) {}
+    }
+
+    async function vigilarBuzonCenso() {
+        if (!navigator.onLine) return;
+        try {
+            const res = await fetch(FIREBASE_URL + "/buzon_censo.json");
+            const data = await res.json();
+            if (!data) { primeraCargaCenso = false; return; }
+            let hayNuevo = false, remitente = "";
+            Object.keys(data).forEach(k => {
+                if (!idsCensoVistos.has(k)) {
+                    idsCensoVistos.add(k);
+                    if (!primeraCargaCenso) { hayNuevo = true; remitente = data[k].enviadoPor || "Censo"; }
+                }
+            });
+            primeraCargaCenso = false;
+            if (hayNuevo) {
+                sonarAvisoCenso();
+                cargarBuzonCenso();
+                alert("📥 ¡Nueva dirección recibida del Censo! Enviada por: " + remitente);
+            }
+        } catch (e) {}
+    }
+
+    setInterval(vigilarBuzonCenso, 15000);
+    vigilarBuzonCenso();
+</script>
+</body>
+</html>
