@@ -6,6 +6,9 @@
 <title>Servicio del Campo - Censo e Informe</title>
 <link rel="icon" type="image/png" href="icono-app.png">
 <link rel="apple-touch-icon" href="icono-app.png">
+ <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f4c81">
+ 
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { font-size: 18px; }
@@ -2118,7 +2121,12 @@ function seleccionarMercado(nombreMercado) {
       <div id="contenedorOpcionesMercados" style="overflow-y:auto; padding:10px 14px; flex:1;"></div>
     </div>
   </div>
-
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('service-worker.js');
+  }
+</script>
+ 
 
 </body>
 </html>
