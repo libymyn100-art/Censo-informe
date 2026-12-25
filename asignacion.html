@@ -536,8 +536,11 @@
     const VAPID_KEY = "BBjBhOE7750Hs_5Da3ukqoD58mlzvO8CADjyMKX9mU771lIn4TftecEPEePDuM4jhMdXWOBZlazu1APP-UaoNAw";
 
     if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('mercados-sw.js');
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./service-worker.js', { scope: './' });
+        });
     }
+
 
     async function activarNotificacionesMercados() {
         try {
