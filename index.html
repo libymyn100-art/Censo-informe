@@ -1253,14 +1253,25 @@ function switchTab(tabName, btn) {
   if (tabName === 'informe') drawReportCanvas();
   if (tabName === 'revisitas') cargarMisAsignacionesNube();
 }
+let timerSyncNombre = null;
+
 function syncNombre(val) {
   state.nombre = val;
-  if (document.getElementById('inpNombre').value !== val) document.getElementById('inpNombre').value = val;
-  if (document.getElementById('inpNombreInforme').value !== val) document.getElementById('inpNombreInforme').value = val;
-  if (document.getElementById('filtroNombrePublicador').value !== val) document.getElementById('filtroNombrePublicador').value = val;
-  persist(); drawReportCanvas(); filtrarAsignacionesLocal();
-  if (val.trim()) vigilarNuevasAsignaciones();
+  const activo = document.activeElement;
+  ['inpNombre', 'inpNombreInforme', 'filtroNombrePublicador'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el !== activo && el.value !== val) el.value = val;
+  });
+
+  if (timerSyncNombre) clearTimeout(timerSyncNombre);
+  timerSyncNombre = setTimeout(() => {
+    persist();
+    drawReportCanvas();
+    filtrarAsignacionesLocal();
+    if (val.trim()) vigilarNuevasAsignaciones();
+  }, 450);
 }
+
 
 function setServiceRoleUI(role) {
   state.serviceRole = role;
