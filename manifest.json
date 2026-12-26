@@ -1,8 +1,8 @@
 {
-  "id": "/Censo-informe/index.html",
+  "id": "/Censo-informe/?app=censo",
   "name": "Servicio del Campo - Censo e Informe",
   "short_name": "Censo e Informe",
-  "start_url": "./index.html",
+  "start_url": "./index.html?app=censo",
   "scope": "./index.html",
   "display": "standalone",
   "background_color": "#eef2f6",
