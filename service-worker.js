@@ -1,5 +1,6 @@
 const CACHE_PREFIX = "censo-mercados-";
-const CACHE_NAME = "censo-mercados-v1";
+const CACHE_NAME = "censo-mercados-v2";
+
 
 self.addEventListener("install", (event) => {
   const scope = self.registration.scope;
