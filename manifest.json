@@ -1,9 +1,9 @@
 {
-  "id": "./index.html",
+  "id": "/Censo-informe/index.html",
   "name": "Servicio del Campo - Censo e Informe",
   "short_name": "Censo e Informe",
   "start_url": "./index.html",
-  "scope": "./",
+  "scope": "./index.html",
   "display": "standalone",
   "background_color": "#eef2f6",
   "theme_color": "#0f4c81",
