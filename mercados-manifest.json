@@ -1,17 +1,24 @@
 {
   "id": "./asignacion.html",
   "name": "Mercados y Territorios - Asignación",
-  "short_name": "Mercados y Terr.",
-  "description": "Gestión y asignación de territorios y mercados.",
-  "lang": "es",
+  "short_name": "Mercados",
   "start_url": "./asignacion.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#f3f4f6",
   "theme_color": "#2563eb",
   "icons": [
-    {"src": "mercados-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "mercados-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+    {
+      "src": "./mercados-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./mercados-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
