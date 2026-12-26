@@ -1,9 +1,9 @@
 {
-  "id": "./asignacion.html",
+  "id": "/Censo-informe/asignacion.html",
   "name": "Mercados y Territorios - Asignación",
   "short_name": "Mercados",
   "start_url": "./asignacion.html",
-  "scope": "./",
+  "scope": "./asignacion.html",
   "display": "standalone",
   "background_color": "#f3f4f6",
   "theme_color": "#2563eb",
