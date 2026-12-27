@@ -8,8 +8,8 @@
     <link rel="apple-touch-icon" href="icono-asignacion.png">
     <link rel="manifest" href="mercados-manifest.json?v=2">
     <meta name="theme-color" content="#2563eb">
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+    <script src="https://gstatic.com"></script>
+    <script src="https://gstatic.com"></script>
     <style>
         :root {
             --primary: #2563eb;
@@ -290,6 +290,73 @@
             transform-origin: center center;
             cursor: zoom-in;
         }
+        .export-bar {
+            display: flex;
+            gap: 8px;
+            margin: 10px 0 14px 0;
+            flex-wrap: wrap;
+        }
+        .btn-pdf {
+            background: #1e3a8a;
+            color: white;
+            flex: 1;
+            font-size: 0.88rem;
+            padding: 8px 10px;
+        }
+        .btn-csv {
+            background: #15803d;
+            color: white;
+            flex: 1;
+            font-size: 0.88rem;
+            padding: 8px 10px;
+        }
+        #zona-impresion { display: none; }
+        @media print {
+            @page {
+                size: letter portrait;
+                margin: 12mm;
+            }
+            body {
+                background: #ffffff;
+                padding: 0;
+                color: #000000;
+            }
+            .container, .modal, .zoom-modal {
+                display: none !important;
+            }
+            #zona-impresion {
+                display: block !important;
+                width: 100%;
+                font-size: 10pt;
+            }
+            #zona-impresion h2 {
+                margin: 0 0 4px 0;
+                font-size: 14pt;
+            }
+            .print-meta {
+                margin: 0 0 10px 0;
+                font-size: 9pt;
+                color: #374151;
+            }
+            .print-table {
+                width: 100%;
+                border-collapse: collapse;
+            }
+            .print-table th, .print-table td {
+                border: 1px solid #1f2937;
+                padding: 6px;
+                text-align: left;
+                vertical-align: top;
+                word-break: break-word;
+            }
+            .print-table th {
+                background: #e5e7eb;
+                font-weight: 700;
+            }
+            .print-table tr {
+                page-break-inside: avoid;
+            }
+        }
     </style>
 </head>
 <body>
@@ -364,6 +431,10 @@
         <button class="btn btn-primary" onclick="guardarRegistro('Territorio', true)">🚀 Guardar y Enviar Dirección Ahora</button>
 
         <h3 style="margin-top: 24px;">Direcciones Guardadas (Territorios y Censo):</h3>
+        <div class="export-bar">
+            <button type="button" class="btn btn-pdf" onclick="imprimirPendientesCarta('Territorio')">🖨️ Imprimir / PDF (Carta)</button>
+            <button type="button" class="btn btn-csv" onclick="descargarExcelCSV('Territorio')">📊 Descargar Excel (CSV)</button>
+        </div>
         <div id="lista-territorios"></div>
     </div>
     <div id="mercados-sec" class="section">
@@ -441,6 +512,10 @@
         <button class="btn btn-primary" onclick="guardarRegistro('Mercado', true)">🚀 Guardar y Enviar Registro Ahora</button>
 
         <h3 style="margin-top: 24px;">Registros Guardados de Mercados:</h3>
+        <div class="export-bar">
+            <button type="button" class="btn btn-pdf" onclick="imprimirPendientesCarta('Mercado')">🖨️ Imprimir / PDF (Carta)</button>
+            <button type="button" class="btn btn-csv" onclick="descargarExcelCSV('Mercado')">📊 Descargar Excel (CSV)</button>
+        </div>
         <div id="lista-mercados"></div>
     </div>
     <div class="censo-box">
@@ -548,13 +623,15 @@
         <img id="zoom-img-target" src="" alt="Vista ampliada" onclick="alternarZoomToque()">
     </div>
 </div>
+
+<div id="zona-impresion"></div>
 <script>
-    const FIREBASE_URL = "https://predicacion--kaqchikel-default-rtdb.firebaseio.com";
+    const FIREBASE_URL = "https://firebaseio.com";
 
     const firebaseConfig = {
         apiKey: "AIzaSyA8Pt8IFSB_kUP-tH13IyPxgxiQ-wqz2B0",
-        authDomain: "predicacion--kaqchikel.firebaseapp.com",
-        databaseURL: "https://predicacion--kaqchikel-default-rtdb.firebaseio.com",
+        authDomain: "https://firebaseapp.com",
+        databaseURL: "https://firebaseio.com",
         projectId: "predicacion--kaqchikel",
         storageBucket: "predicacion--kaqchikel.firebasestorage.app",
         messagingSenderId: "1015476054602",
@@ -725,15 +802,15 @@
         }
 
         const consulta = encodeURIComponent(nombre + ", Ciudad de Guatemala");
-        const embedUrl = "https://maps.google.com/maps?q=" + consulta + "&t=&z=16&ie=UTF8&iwloc=&output=embed";
-        const mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + consulta;
+        const embedUrl = "https://google.com" + consulta + "&t=&z=16&ie=UTF8&iwloc=&output=embed";
+        const mapsUrl = "https://google.com" + consulta;
 
         iframe.src = embedUrl;
         openLink.href = mapsUrl;
         box.style.display = 'block';
 
         const actual = inputUbi.value.trim();
-        if (forzarEnlace || !actual || actual.startsWith('https://www.google.com/maps/search/?api=1&query=')) {
+        if (forzarEnlace || !actual || actual.startsWith('https://google.com')) {
             inputUbi.value = mapsUrl;
         }
     }
@@ -988,7 +1065,10 @@
                 "📅 *Fecha:* " + reg.fecha + "\n" +
                 "🏠 *Ubicación / Detalles:* " + reg.ubicacion + "\n" +
                 "🗺️ *Ver en Google Maps:* " + linkMaps;
-            const urlWA = "https://wa.me/?text=" + encodeURIComponent(mensajeWA);
+            const dominioWA = 'wa.me';
+const rutaWA = '/?text=';
+const urlWA = 'https://' + dominioWA + rutaWA + encodeURIComponent(mensajeWA);
+
 
             const btnEnviarNube = !reg.enviado
                 ? '<button class="btn btn-send-sm" onclick="enviarRegistroGuardado(' + reg.id + ')">🚀 Enviar a Nube</button>'
@@ -1158,7 +1238,6 @@
             alert("❌ Error al enviar. Verifica tu conexión.");
         }
     }
-
     function eliminarRegistro(id) {
         if (confirm("¿Seguro que deseas eliminar este registro?")) {
             registros = registros.filter(r => r.id !== id);
@@ -1247,6 +1326,98 @@
 
     setInterval(vigilarBuzonCenso, 15000);
     vigilarBuzonCenso();
+    function obtenerPendientesPorTipo(tipo) {
+        return registros.filter(r => r.tipo === tipo && !r.enviado);
+    }
+
+    function escaparHtml(texto) {
+        return String(texto ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function imprimirPendientesCarta(tipo) {
+        const pendientes = obtenerPendientesPorTipo(tipo);
+        if (!pendientes.length) {
+            return alert("No hay registros pendientes de envío en " + tipo + ".");
+        }
+
+        const filas = pendientes.map((r, i) => `
+            <tr>
+                <td>${i + 1}</td>
+                <td>${escaparHtml(r.nombre)}</td>
+                <td>${escaparHtml(r.ubicacion)}${r.observaciones ? '<br><small>' + escaparHtml(r.observaciones) + '</small>' : ''}</td>
+                <td>${escaparHtml(r.asignado || 'Sin asignar')}</td>
+                <td>${escaparHtml(r.fecha || '')}</td>
+                <td style="width:16%;"></td>
+            </tr>
+        `).join('');
+
+        const titulo = tipo === 'Territorio'
+            ? 'Listado de Direcciones Pendientes - Territorios y Censo'
+            : 'Listado de Registros Pendientes - Mercados';
+
+        document.getElementById('zona-impresion').innerHTML = `
+            <h2>${titulo}</h2>
+            <p class="print-meta">Fecha de impresión: ${hoy} | Total pendientes: ${pendientes.length}</p>
+            <table class="print-table">
+                <thead>
+                    <tr>
+                        <th style="width:4%;">#</th>
+                        <th style="width:18%;">Lugar / Persona</th>
+                        <th style="width:38%;">Dirección y Detalles</th>
+                        <th style="width:14%;">Asignado a</th>
+                        <th style="width:10%;">Fecha</th>
+                        <th style="width:16%;">Notas</th>
+                    </tr>
+                </thead>
+                <tbody>${filas}</tbody>
+            </table>
+        `;
+
+        window.print();
+    }
+
+    function escaparCSV(valor) {
+        const texto = String(valor ?? '').replace(/"/g, '""');
+        return `"${texto}"`;
+    }
+
+    function descargarExcelCSV(tipo) {
+        const pendientes = obtenerPendientesPorTipo(tipo);
+        if (!pendientes.length) {
+            return alert("No hay registros pendientes de envío en " + tipo + ".");
+        }
+
+        const encabezados = ['Lugar / Persona', 'Ubicación / Enlace', 'Detalles', 'Asignado a', 'Asignado por', 'Fecha', 'Estado'];
+        const lineas = [encabezados.map(escaparCSV).join(',')];
+
+        pendientes.forEach(r => {
+            const estado = r.enCola ? 'En cola (sin internet)' : 'Pendiente de envío';
+            lineas.push([
+                r.nombre,
+                r.ubicacion,
+                r.observaciones || '',
+                r.asignado || '',
+                r.asignadoPor || '',
+                r.fecha || '',
+                estado
+            ].map(escaparCSV).join(','));
+        });
+
+        const blob = new Blob(['\uFEFF' + lineas.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const enlace = document.createElement('a');
+        enlace.href = url;
+        enlace.download = `pendientes_${tipo.toLowerCase()}_${hoy}.csv`;
+        document.body.appendChild(enlace);
+        enlace.click();
+        document.body.removeChild(enlace);
+        URL.revokeObjectURL(url);
+    }
 </script>
 </body>
 </html>
