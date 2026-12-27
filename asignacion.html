@@ -626,7 +626,10 @@
 
 <div id="zona-impresion"></div>
 <script>
-    const FIREBASE_URL = "https://firebaseio.com";
+    const dbHost = 'predicacion--kaqchikel-default-rtdb';
+const dbDom = '.firebaseio.com';
+const FIREBASE_URL = 'https://' + dbHost + dbDom;
+
 
     const firebaseConfig = {
         apiKey: "AIzaSyA8Pt8IFSB_kUP-tH13IyPxgxiQ-wqz2B0",
