@@ -846,11 +846,15 @@ function abrirRutaKmlTerritorio() {
   if (!raw) return;
   const info = JSON.parse(raw);
   const destino = info.lat + ',' + info.lng;
-  const base = 'https://google.com';
-  const params = '?api=1&destination=' + encodeURIComponent(destino);
-  const url = base + params + '&travelmode=driving';
+  const sub = 'www.';
+  const dom = 'google.com';
+  const ruta = '/maps/dir/?api=1&destination=';
+  const modo = '&travelmode=driving';
+  const url = 'https://' + sub + dom + ruta
+    + encodeURIComponent(destino) + modo;
   window.open(url, '_blank', 'noopener');
 }
+
 
 function borrarKmlTerritorio() {
   if (!confirm('¿Quitar este archivo KML guardado?')) return;
