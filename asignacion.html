@@ -395,14 +395,51 @@
         </div>
 
         <div class="img-box">
-            <label for="terr-img-input" style="margin-bottom:6px; color:#1e3a8a;">🗺️ Mapa del Territorio seleccionado:</label>
-            <input type="file" id="terr-img-input" accept="image/*" onchange="guardarImagenEntidad('terr', this)" style="font-size:0.85rem; padding:6px;">
-            <div id="terr-img-wrapper" style="display:none;">
-                <img id="terr-img-preview" class="img-preview" src="" alt="Mapa del Territorio" onclick="abrirZoom(this.src)">
-                <div class="img-hint">🔍 Toca la imagen para ampliarla</div>
-                <button type="button" class="btn btn-delete" style="margin-top:6px; font-size:0.78rem; padding:4px 8px;" onclick="borrarImagenEntidad('terr')">🗑 Quitar mapa</button>
-            </div>
-        </div>
+  <label
+    for="terr-kml-input"
+    style="margin-bottom:6px; color:#1e3a8a;"
+  >
+    🧭 Archivo KML del Territorio:
+  </label>
+  <input
+    type="file"
+    id="terr-kml-input"
+    accept=".kml,.xml,application/vnd.google-earth.kml+xml"
+    onchange="guardarKmlTerritorio(this)"
+    style="font-size:0.85rem; padding:6px;"
+  >
+  <div id="terr-kml-wrapper" style="display:none;">
+    <div
+      id="terr-kml-card"
+      onclick="abrirRutaKmlTerritorio()"
+      style="
+        margin-top:8px;
+        padding:10px;
+        border-radius:8px;
+        background:#eff6ff;
+        border:1px solid #93c5fd;
+        cursor:pointer;
+      "
+    >
+      <div
+        id="terr-kml-nombre"
+        style="font-weight:700; color:#1e3a8a;"
+      ></div>
+      <div class="img-hint">
+        🗺️ Toca aquí para abrir cómo llegar en Google Maps
+      </div>
+    </div>
+    <button
+      type="button"
+      class="btn btn-delete"
+      style="margin-top:6px; font-size:0.78rem; padding:4px 8px;"
+      onclick="borrarKmlTerritorio()"
+    >
+      🗑 Quitar KML
+    </button>
+  </div>
+</div>
+
 
         <div class="form-group">
             <label for="terr-ubicacion">Dirección, teléfono o enlace de ubicación:</label>
@@ -714,15 +751,113 @@ const FIREBASE_URL = 'https://' + dbHost + dbDom;
         }
     }
 
-    function cargarImagenTerritorioActual() {
-        const clave = obtenerClaveImagen('terr');
-        const dataUrl = localStorage.getItem(clave);
-        const wrapper = document.getElementById('terr-img-wrapper');
-        const img = document.getElementById('terr-img-preview');
-        document.getElementById('terr-img-input').value = '';
-        if (dataUrl) { img.src = dataUrl; wrapper.style.display = 'block'; }
-        else { img.src = ''; wrapper.style.display = 'none'; }
+    function obtenerClaveKmlTerr() {
+  const sel = document.getElementById('terr-select');
+  return 'kml_mapa_' + sel.value;
+}
+
+function extraerCoordsDeKml(textoXml) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(textoXml, 'text/xml');
+  const nodos = doc.getElementsByTagName('coordinates');
+  const puntos = [];
+
+  for (let i = 0; i < nodos.length; i++) {
+    const crudo = (nodos[i].textContent || '').trim();
+    const partes = crudo.split(/\s+/);
+    for (let j = 0; j < partes.length; j++) {
+      const cols = partes[j].split(',');
+      const lng = parseFloat(cols[0]);
+      const lat = parseFloat(cols[1]);
+      if (Number.isFinite(lat) && Number.isFinite(lng)) {
+        puntos.push({ lat: lat, lng: lng });
+      }
     }
+  }
+
+  if (!puntos.length) return null;
+  let sumLat = 0;
+  let sumLng = 0;
+  for (let k = 0; k < puntos.length; k++) {
+    sumLat += puntos[k].lat;
+    sumLng += puntos[k].lng;
+  }
+  return {
+    lat: (sumLat / puntos.length).toFixed(6),
+    lng: (sumLng / puntos.length).toFixed(6),
+    total: puntos.length
+  };
+}
+
+function cargarImagenTerritorioActual() {
+  const clave = obtenerClaveKmlTerr();
+  const raw = localStorage.getItem(clave);
+  const wrap = document.getElementById('terr-kml-wrapper');
+  const nom = document.getElementById('terr-kml-nombre');
+  const inp = document.getElementById('terr-kml-input');
+  if (inp) inp.value = '';
+  if (!wrap || !nom) return;
+
+  if (!raw) {
+    wrap.style.display = 'none';
+    nom.textContent = '';
+    return;
+  }
+
+  try {
+    const info = JSON.parse(raw);
+    nom.textContent =
+      '📄 ' + info.nombre + ' (' + info.lat + ', ' + info.lng + ')';
+    wrap.style.display = 'block';
+  } catch (e) {
+    wrap.style.display = 'none';
+  }
+}
+
+function guardarKmlTerritorio(input) {
+  const archivo = input.files && input.files[0];
+  if (!archivo) return;
+
+  const lector = new FileReader();
+  lector.onload = function (e) {
+    const texto = String(e.target.result || '');
+    const coords = extraerCoordsDeKml(texto);
+    if (!coords) {
+      input.value = '';
+      alert('No se encontraron coordenadas válidas en el KML.');
+      return;
+    }
+    const dato = {
+      nombre: archivo.name,
+      lat: coords.lat,
+      lng: coords.lng
+    };
+    localStorage.setItem(
+      obtenerClaveKmlTerr(),
+      JSON.stringify(dato)
+    );
+    cargarImagenTerritorioActual();
+  };
+  lector.readAsText(archivo);
+}
+
+function abrirRutaKmlTerritorio() {
+  const raw = localStorage.getItem(obtenerClaveKmlTerr());
+  if (!raw) return;
+  const info = JSON.parse(raw);
+  const destino = info.lat + ',' + info.lng;
+  const base = 'https://google.com';
+  const params = '?api=1&destination=' + encodeURIComponent(destino);
+  const url = base + params + '&travelmode=driving';
+  window.open(url, '_blank', 'noopener');
+}
+
+function borrarKmlTerritorio() {
+  if (!confirm('¿Quitar este archivo KML guardado?')) return;
+  localStorage.removeItem(obtenerClaveKmlTerr());
+  cargarImagenTerritorioActual();
+}
+
 
     function cargarImagenMercadoActual() {
         const clave = obtenerClaveImagen('merc');
