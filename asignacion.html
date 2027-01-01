@@ -761,27 +761,32 @@
         "mercado cantonal (zona 21)": { lat: 14.5446, lon: -90.5535 }
     };
 
-    function construirUrlOsmAndAuto(lat, lon, nombre, zoomPersonalizado) {
-        const titulo = encodeURIComponent(nombre || "Ubicación");
-        const esIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-        const latNum = Number(lat);
-        const lonNum = Number(lon);
-        const z = zoomPersonalizado || 16;
-        const tieneCoords = lat !== null && lat !== '' && lon !== null && lon !== '' && Number.isFinite(latNum) && Number.isFinite(lonNum);
+function abrirEnOsmAndOWeb(lat, lon, nombre, zoomPersonalizado) {
+    const z = zoomPersonalizado || 16;
+    const latNum = Number(lat);
+    const lonNum = Number(lon);
+    const tieneCoords = Number.isFinite(latNum) && Number.isFinite(lonNum);
 
-        if (tieneCoords) {
-            if (esIOS) {
-                return `osmandmaps://?lat=${latNum}&lon=${lonNum}&z=${z}&title=${titulo}`;
-            }
-            return `geo:${latNum},${lonNum}?z=${z}&q=${latNum},${lonNum}(${titulo})`;
-        }
+    const urlWeb = tieneCoords
+        ? `https://osmand.net{z}/${latNum}/${lonNum}`
+        : `https://osmand.net`;
 
-        const q = encodeURIComponent((nombre || "") + ", Ciudad de Guatemala");
-        if (esIOS) {
-            return `osmandmaps://?title=${titulo}`;
-        }
-        return `geo:0,0?q=${q}`;
+    const esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (!esMovil) {
+        window.open(urlWeb, '_blank', 'noopener');
+        return;
     }
+
+    const urlApp = construirUrlOsmAndAuto(lat, lon, nombre, z);
+    window.location.href = urlApp;
+
+    setTimeout(() => {
+        if (!document.hidden) {
+            window.open(urlWeb, '_blank', 'noopener');
+        }
+    }, 1200);
+}
+
 
     function construirUrlGoogleMapsMercado(nombre, coord) {
         if (coord) {
