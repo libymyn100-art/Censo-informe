@@ -521,25 +521,26 @@
             </div>
         </div>
 
-        <div class="img-box">
+                <div class="img-box">
             <label for="merc-img-input" style="margin-bottom:6px; color:#1e3a8a;">📸 Foto o Mapa del Mercado:</label>
             <input type="file" id="merc-img-input" accept="image/*" onchange="guardarImagenEntidad('merc', this)" style="font-size:0.85rem; padding:6px;">
             <div id="merc-img-wrapper" style="display:none;">
                 <img id="merc-img-preview" class="img-preview" src="" alt="Foto del Mercado" onclick="abrirZoom(this.src)">
                 <div class="img-hint">🔍 Toca la foto para ampliarla</div>
-                <a
-                    id="merc-foto-gmaps-link"
-                    href="#"
-                    target="_blank"
-                    rel="noopener"
-                    class="btn btn-search-maps"
-                    style="margin-top:8px;"
-                >
-                    🗺️ Abrir mercado en Google Maps
-                </a>
                 <button type="button" class="btn btn-delete" style="margin-top:6px; font-size:0.78rem; padding:4px 8px;" onclick="borrarImagenEntidad('merc')">🗑 Quitar foto</button>
             </div>
+            <a
+                id="merc-foto-gmaps-link"
+                href="#"
+                target="_blank"
+                rel="noopener"
+                class="btn btn-search-maps"
+                style="display:none; margin-top:8px;"
+            >
+                🗺️ Abrir mercado en Google Maps
+            </a>
         </div>
+
 
         <div class="form-group">
             <label for="merc-ubicacion">Ubicación / Local / Teléfono o Maps:</label>
@@ -761,31 +762,25 @@
         "mercado cantonal (zona 21)": { lat: 14.5446, lon: -90.5535 }
     };
 
-function abrirEnOsmAndOWeb(lat, lon, nombre, zoomPersonalizado) {
-    const z = zoomPersonalizado || 16;
+function construirUrlOsmAndAuto(lat, lon, nombre, zoomPersonalizado) {
     const latNum = Number(lat);
     const lonNum = Number(lon);
-    const tieneCoords = Number.isFinite(latNum) && Number.isFinite(lonNum);
+    const z = zoomPersonalizado || 16;
+    const osmandBase = 'https://' + 'osmand.net';
+    const tieneCoords =
+        lat !== null &&
+        lat !== '' &&
+        lon !== null &&
+        lon !== '' &&
+        Number.isFinite(latNum) &&
+        Number.isFinite(lonNum);
 
-    const urlWeb = tieneCoords
-        ? `https://osmand.net{z}/${latNum}/${lonNum}`
-        : `https://osmand.net`;
-
-    const esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    if (!esMovil) {
-        window.open(urlWeb, '_blank', 'noopener');
-        return;
+    if (tieneCoords) {
+        return osmandBase + '/map/#' + z + '/' + latNum + '/' + lonNum;
     }
-
-    const urlApp = construirUrlOsmAndAuto(lat, lon, nombre, z);
-    window.location.href = urlApp;
-
-    setTimeout(() => {
-        if (!document.hidden) {
-            window.open(urlWeb, '_blank', 'noopener');
-        }
-    }, 1200);
+    return osmandBase + '/map/#12/14.6349/-90.5069';
 }
+
 
 
     function construirUrlGoogleMapsMercado(nombre, coord) {
@@ -1123,64 +1118,70 @@ function abrirEnOsmAndOWeb(lat, lon, nombre, zoomPersonalizado) {
 
     function actualizarMapaAutomaticoMercado(forzarEnlace) {
         const nombre = document.getElementById('merc-nombre-texto').value.trim();
-        const box = document.getElementById('merc-map-preview-box');
-        const iframe = document.getElementById('merc-map-iframe');
-        const openLink = document.getElementById('merc-map-open-link');
-        const linkFotoMaps = document.getElementById('merc-foto-gmaps-link');
-        const inputUbi = document.getElementById('merc-ubicacion');
+    function actualizarMapaAutomaticoMercado(forzarEnlace) {
+    const nombre = document.getElementById('merc-nombre-texto').value.trim();
+    const box = document.getElementById('merc-map-preview-box');
+    const iframe = document.getElementById('merc-map-iframe');
+    const openLink = document.getElementById('merc-map-open-link');
+    const linkFotoMaps = document.getElementById('merc-foto-gmaps-link');
+    const inputUbi = document.getElementById('merc-ubicacion');
 
-        if (!nombre) {
-            box.style.display = 'none';
-            iframe.removeAttribute('src');
-            openLink.href = '#';
-            if (linkFotoMaps) linkFotoMaps.href = '#';
-            return;
+    if (!nombre) {
+        box.style.display = 'none';
+        iframe.removeAttribute('src');
+        openLink.href = '#';
+        if (linkFotoMaps) {
+            linkFotoMaps.href = '#';
+            linkFotoMaps.style.display = 'none';
         }
-
-        const coord = COORDS_MERCADOS[nombre.toLowerCase()] || null;
-        const consulta = encodeURIComponent(nombre + ", Ciudad de Guatemala");
-        const embedUrl = coord
-            ? GMAPS_BASE + '/maps?q=' + encodeURIComponent(coord.lat + ',' + coord.lon) + '&z=16&output=embed'
-            : GMAPS_BASE + '/maps?q=' + consulta + '&t=&z=16&ie=UTF8&iwloc=&output=embed';
-
-        const osmAndUrl = coord
-            ? construirUrlOsmAndAuto(coord.lat, coord.lon, nombre, 16)
-            : construirUrlOsmAndAuto(null, null, nombre, 16);
-        const gmapsUrl = construirUrlGoogleMapsMercado(nombre, coord);
-
-        iframe.src = embedUrl;
-        openLink.href = osmAndUrl;
-        if (linkFotoMaps) linkFotoMaps.href = gmapsUrl;
-        box.style.display = 'block';
-
-        const actual = inputUbi.value.trim();
-        if (
-            forzarEnlace ||
-            !actual ||
-            actual.startsWith(GMAPS_BASE) ||
-            actual.startsWith('geo:') ||
-            actual.startsWith('osmandmaps://')
-        ) {
-            inputUbi.value = gmapsUrl;
-        }
+        return;
     }
 
-    function seleccionarMercadoLista() {
-        const select = document.getElementById('mercado-select');
-        if (select.value) {
-            document.getElementById('merc-nombre-texto').value = select.value;
-            document.getElementById('merc-img-input').value = '';
-            cargarImagenMercadoActual();
-            actualizarMapaAutomaticoMercado(true);
-        } else {
-            actualizarMapaAutomaticoMercado(false);
-        }
+    const coord = COORDS_MERCADOS[nombre.toLowerCase()] || null;
+    const consulta = encodeURIComponent(nombre + ', Ciudad de Guatemala');
+    const embedUrl = coord
+        ? GMAPS_BASE + '/maps?q=' + encodeURIComponent(coord.lat + ',' + coord.lon) + '&z=16&output=embed'
+        : GMAPS_BASE + '/maps?q=' + consulta + '&t=&z=16&ie=UTF8&iwloc=&output=embed';
+
+    const osmAndUrl = coord
+        ? construirUrlOsmAndAuto(coord.lat, coord.lon, nombre, 16)
+        : construirUrlOsmAndAuto(14.6349, -90.5069, nombre, 12);
+    const gmapsUrl = construirUrlGoogleMapsMercado(nombre, coord);
+
+    iframe.src = embedUrl;
+    openLink.href = osmAndUrl;
+    openLink.target = '_blank';
+    openLink.rel = 'noopener';
+
+    if (linkFotoMaps) {
+        linkFotoMaps.href = gmapsUrl;
+        linkFotoMaps.style.display = 'inline-flex';
     }
-    function extraerUrl(texto) {
-        if (!texto) return null;
-        const match = texto.match(/(https?:\/\/[^\s]+)/);
-        return match ? match[0] : null;
+    box.style.display = 'block';
+
+    const actual = inputUbi.value.trim();
+    if (
+        forzarEnlace ||
+        !actual ||
+        actual.startsWith(GMAPS_BASE) ||
+        actual.startsWith('geo:') ||
+        actual.startsWith('osmandmaps://')
+    ) {
+        inputUbi.value = gmapsUrl;
     }
+}
+
+function seleccionarMercadoLista() {
+    const select = document.getElementById('mercado-select');
+    if (select.value) {
+        document.getElementById('merc-nombre-texto').value = select.value;
+        document.getElementById('merc-img-input').value = '';
+        cargarImagenMercadoActual();
+        actualizarMapaAutomaticoMercado(true);
+    } else {
+        actualizarMapaAutomaticoMercado(false);
+    }
+}
 
     function buscarEnMaps(inputId) {
         const valor = document.getElementById(inputId).value.trim();
