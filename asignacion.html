@@ -83,6 +83,16 @@
             border: 2px solid #93c5fd;
             margin-top: 20px;
         }
+        .top-bar-terr {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .top-bar-terr .btn {
+            flex: 1;
+            margin-bottom: 0;
+        }
         .btn {
             display: inline-flex;
             align-items: center;
@@ -102,6 +112,7 @@
         .btn-save-later { background: #4f46e5; color: white; width: 100%; margin-bottom: 8px; }
         .btn-save-later:hover { background: #4338ca; }
         .btn-secondary { background: #e5e7eb; color: var(--text); margin-bottom: 16px; }
+        .btn-osmand { background: #f97316; color: white; }
         .btn-search-maps { background: var(--maps); color: white; width: 100%; margin-top: 8px; }
         .btn-whatsapp { background: var(--whatsapp); color: white; padding: 6px 10px; font-size: 0.85rem; }
         .btn-maps { background: var(--maps); color: white; padding: 6px 10px; font-size: 0.85rem; }
@@ -360,7 +371,6 @@
     </style>
 </head>
 <body>
-
 <div class="container">
     <header>
         <h1>Mercados y Territorios</h1>
@@ -386,7 +396,10 @@
     </div>
 
     <div id="territorios-sec" class="section">
-        <button class="btn btn-secondary" onclick="showHome()">← Volver al inicio</button>
+        <div class="top-bar-terr">
+            <button type="button" class="btn btn-secondary" onclick="showHome()">← Volver al inicio</button>
+            <button type="button" class="btn btn-osmand" onclick="abrirModalMapaGeneralTerritorios()">🗺️ Mapa de territorios</button>
+        </div>
         <h3>Nuevo Registro - Territorio</h3>
 
         <div class="form-group">
@@ -395,51 +408,44 @@
         </div>
 
         <div class="img-box">
-  <label
-    for="terr-kml-input"
-    style="margin-bottom:6px; color:#1e3a8a;"
-  >
-    🧭 Archivo KML del Territorio:
-  </label>
-  <input
-    type="file"
-    id="terr-kml-input"
-    accept=".kml,.xml,application/vnd.google-earth.kml+xml"
-    onchange="guardarKmlTerritorio(this)"
-    style="font-size:0.85rem; padding:6px;"
-  >
-  <div id="terr-kml-wrapper" style="display:none;">
-    <div
-      id="terr-kml-card"
-      onclick="abrirRutaKmlTerritorio()"
-      style="
-        margin-top:8px;
-        padding:10px;
-        border-radius:8px;
-        background:#eff6ff;
-        border:1px solid #93c5fd;
-        cursor:pointer;
-      "
-    >
-      <div
-        id="terr-kml-nombre"
-        style="font-weight:700; color:#1e3a8a;"
-      ></div>
-      <div class="img-hint">
-        🗺️ Toca aquí para abrir cómo llegar en Google Maps
-      </div>
-    </div>
-    <button
-      type="button"
-      class="btn btn-delete"
-      style="margin-top:6px; font-size:0.78rem; padding:4px 8px;"
-      onclick="borrarKmlTerritorio()"
-    >
-      🗑 Quitar KML
-    </button>
-  </div>
-</div>
-
+            <label for="terr-kml-input" style="margin-bottom:6px; color:#1e3a8a;">
+                🧭 Archivo KML fijo de este Territorio:
+            </label>
+            <input
+                type="file"
+                id="terr-kml-input"
+                accept=".kml,.xml,application/vnd.google-earth.kml+xml"
+                onchange="guardarKmlTerritorio(this)"
+                style="font-size:0.85rem; padding:6px;"
+            >
+            <div id="terr-kml-wrapper" style="display:none;">
+                <div
+                    id="terr-kml-card"
+                    onclick="abrirRutaKmlTerritorio()"
+                    style="
+                        margin-top:8px;
+                        padding:10px;
+                        border-radius:8px;
+                        background:#eff6ff;
+                        border:1px solid #93c5fd;
+                        cursor:pointer;
+                    "
+                >
+                    <div id="terr-kml-nombre" style="font-weight:700; color:#1e3a8a;"></div>
+                    <div class="img-hint">
+                        🧭 Guardado fijo · Toca para abrir en OsmAnd
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    class="btn btn-delete"
+                    style="margin-top:6px; font-size:0.78rem; padding:4px 8px;"
+                    onclick="borrarKmlTerritorio()"
+                >
+                    🗑 Quitar KML
+                </button>
+            </div>
+        </div>
 
         <div class="form-group">
             <label for="terr-ubicacion">Dirección, teléfono o enlace de ubicación:</label>
@@ -509,8 +515,8 @@
             <div id="merc-map-preview-box" class="map-auto-box">
                 <div class="map-auto-badge">✅ Ubicación cargada automáticamente</div>
                 <iframe id="merc-map-iframe" class="map-auto-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Ubicación del Mercado"></iframe>
-                <a id="merc-map-open-link" href="#" target="_blank" class="btn btn-search-maps">
-                    🗺️ Abrir en Google Maps
+                <a id="merc-map-open-link" href="#" class="btn btn-search-maps" style="background:#f97316;">
+                    🧭 Abrir en OsmAnd
                 </a>
             </div>
         </div>
@@ -521,6 +527,16 @@
             <div id="merc-img-wrapper" style="display:none;">
                 <img id="merc-img-preview" class="img-preview" src="" alt="Foto del Mercado" onclick="abrirZoom(this.src)">
                 <div class="img-hint">🔍 Toca la foto para ampliarla</div>
+                <a
+                    id="merc-foto-gmaps-link"
+                    href="#"
+                    target="_blank"
+                    rel="noopener"
+                    class="btn btn-search-maps"
+                    style="margin-top:8px;"
+                >
+                    🗺️ Abrir mercado en Google Maps
+                </a>
                 <button type="button" class="btn btn-delete" style="margin-top:6px; font-size:0.78rem; padding:4px 8px;" onclick="borrarImagenEntidad('merc')">🗑 Quitar foto</button>
             </div>
         </div>
@@ -562,6 +578,49 @@
         </div>
         <p style="font-size:0.85rem; color:#4b5563; margin-bottom:12px;">Puedes <strong>editar</strong> los datos, <strong>guardarlos</strong> para enviarlos después o asignarlos de inmediato:</p>
         <div id="lista-censo-recibidos"><p style="text-align:center; color:#6b7280; font-size:0.9rem;">Cargando registros del censo...</p></div>
+    </div>
+</div>
+
+<div id="mapa-general-terr-modal" class="modal">
+    <div class="modal-content">
+        <h3>🗺️ Mapa general de territorios (KML)</h3>
+        <p style="font-size:0.88rem; color:#4b5563; margin-top:0;">
+            El archivo KML queda guardado de forma fija en este dispositivo hasta que subas otro o lo quites.
+        </p>
+        <div class="img-box">
+            <label for="terr-kml-general-input" style="margin-bottom:6px; color:#1e3a8a;">
+                📂 Subir o reemplazar KML general:
+            </label>
+            <input
+                type="file"
+                id="terr-kml-general-input"
+                accept=".kml,.xml,application/vnd.google-earth.kml+xml"
+                onchange="guardarKmlGeneralTerritorios(this)"
+                style="font-size:0.85rem; padding:6px;"
+            >
+            <div id="terr-kml-general-info" style="display:none; margin-top:10px;">
+                <div id="terr-kml-general-nombre" style="font-weight:700; color:#1e3a8a; margin-bottom:8px;"></div>
+                <button
+                    type="button"
+                    class="btn btn-osmand"
+                    style="width:100%; margin-bottom:6px;"
+                    onclick="abrirKmlGeneralOsmAnd()"
+                >
+                    🧭 Abrir en OsmAnd (pantalla completa)
+                </button>
+                <button
+                    type="button"
+                    class="btn btn-delete"
+                    style="font-size:0.78rem; padding:4px 8px;"
+                    onclick="borrarKmlGeneralTerritorios()"
+                >
+                    🗑 Quitar KML general
+                </button>
+            </div>
+        </div>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" style="margin-bottom:0;" onclick="cerrarModalMapaGeneralTerritorios()">Cerrar</button>
+        </div>
     </div>
 </div>
 
@@ -664,14 +723,15 @@
 <div id="zona-impresion"></div>
 <script>
     const dbHost = 'predicacion--kaqchikel-default-rtdb';
-const dbDom = '.firebaseio.com';
-const FIREBASE_URL = 'https://' + dbHost + dbDom;
-
+    const dbDom = '.firebaseio.com';
+    const FIREBASE_URL = 'https://' + dbHost + dbDom;
+    const GMAPS_BASE = 'https://' + 'www.' + 'google.com';
+    const CLAVE_KML_GENERAL_TERR = 'kml_general_territorios';
 
     const firebaseConfig = {
         apiKey: "AIzaSyA8Pt8IFSB_kUP-tH13IyPxgxiQ-wqz2B0",
         authDomain: "https://firebaseapp.com",
-        databaseURL: "https://firebaseio.com",
+        databaseURL: FIREBASE_URL,
         projectId: "predicacion--kaqchikel",
         storageBucket: "predicacion--kaqchikel.firebasestorage.app",
         messagingSenderId: "1015476054602",
@@ -679,6 +739,57 @@ const FIREBASE_URL = 'https://' + dbHost + dbDom;
         measurementId: "G-JBN5G7C31N"
     };
     const VAPID_KEY = "BBjBhOE7750Hs_5Da3ukqoD58mlzvO8CADjyMKX9mU771lIn4TftecEPEePDuM4jhMdXWOBZlazu1APP-UaoNAw";
+
+    const COORDS_MERCADOS = {
+        "mercado central (zona 1)": { lat: 14.6419, lon: -90.5112 },
+        "mercado colón (zona 1)": { lat: 14.6442, lon: -90.5067 },
+        "mercado sur 2 (zona 1)": { lat: 14.6276, lon: -90.5152 },
+        "mercado el guarda (zona 11)": { lat: 14.6147, lon: -90.5435 },
+        "mercado la terminal (zona 4)": { lat: 14.6152, lon: -90.5194 },
+        "mercado la palmita (zona 5)": { lat: 14.6277, lon: -90.5028 },
+        "mercado san martín (zona 6)": { lat: 14.6512, lon: -90.5021 },
+        "mercado la parroquia (zona 6)": { lat: 14.6524, lon: -90.4969 },
+        "mercado el gallito (zona 3)": { lat: 14.6345, lon: -90.5284 },
+        "mercado cervantes (zona 3)": { lat: 14.6321, lon: -90.5256 },
+        "mercado la reformita (zona 12)": { lat: 14.5944, lon: -90.5441 },
+        "mercado santa fe (zona 13)": { lat: 14.5767, lon: -90.5259 },
+        "mercado la florida (zona 19)": { lat: 14.6472, lon: -90.5761 },
+        "mercado el tierrero (zona 18)": { lat: 14.6579, lon: -90.4765 },
+        "mercado atlántida (zona 18)": { lat: 14.6556, lon: -90.4789 },
+        "mercado bethania (zona 7)": { lat: 14.6451, lon: -90.5568 },
+        "mercado roosevelt (zona 11)": { lat: 14.6186, lon: -90.5487 },
+        "mercado cantonal (zona 21)": { lat: 14.5446, lon: -90.5535 }
+    };
+
+    function construirUrlOsmAndAuto(lat, lon, nombre, zoomPersonalizado) {
+        const titulo = encodeURIComponent(nombre || "Ubicación");
+        const esIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        const latNum = Number(lat);
+        const lonNum = Number(lon);
+        const z = zoomPersonalizado || 16;
+        const tieneCoords = lat !== null && lat !== '' && lon !== null && lon !== '' && Number.isFinite(latNum) && Number.isFinite(lonNum);
+
+        if (tieneCoords) {
+            if (esIOS) {
+                return `osmandmaps://?lat=${latNum}&lon=${lonNum}&z=${z}&title=${titulo}`;
+            }
+            return `geo:${latNum},${lonNum}?z=${z}&q=${latNum},${lonNum}(${titulo})`;
+        }
+
+        const q = encodeURIComponent((nombre || "") + ", Ciudad de Guatemala");
+        if (esIOS) {
+            return `osmandmaps://?title=${titulo}`;
+        }
+        return `geo:0,0?q=${q}`;
+    }
+
+    function construirUrlGoogleMapsMercado(nombre, coord) {
+        if (coord) {
+            return GMAPS_BASE + '/maps/search/?api=1&query=' + encodeURIComponent(coord.lat + ',' + coord.lon);
+        }
+        const q = encodeURIComponent((nombre || "") + ", Ciudad de Guatemala");
+        return GMAPS_BASE + '/maps/search/?api=1&query=' + q;
+    }
 
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
@@ -727,7 +838,6 @@ const FIREBASE_URL = 'https://' + dbHost + dbDom;
     const hoy = new Date().toISOString().split('T')[0];
     document.getElementById('terr-fecha').value = hoy;
     document.getElementById('merc-fecha').value = hoy;
-
     function showSection(id) {
         document.getElementById('home-menu').style.display = 'none';
         document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
@@ -752,125 +862,202 @@ const FIREBASE_URL = 'https://' + dbHost + dbDom;
     }
 
     function obtenerClaveKmlTerr() {
-  const sel = document.getElementById('terr-select');
-  return 'kml_mapa_' + sel.value;
-}
-
-function extraerCoordsDeKml(textoXml) {
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(textoXml, 'text/xml');
-  const nodos = doc.getElementsByTagName('coordinates');
-  const puntos = [];
-
-  for (let i = 0; i < nodos.length; i++) {
-    const crudo = (nodos[i].textContent || '').trim();
-    const partes = crudo.split(/\s+/);
-    for (let j = 0; j < partes.length; j++) {
-      const cols = partes[j].split(',');
-      const lng = parseFloat(cols[0]);
-      const lat = parseFloat(cols[1]);
-      if (Number.isFinite(lat) && Number.isFinite(lng)) {
-        puntos.push({ lat: lat, lng: lng });
-      }
+        const sel = document.getElementById('terr-select');
+        return 'kml_mapa_' + sel.value;
     }
-  }
 
-  if (!puntos.length) return null;
-  let sumLat = 0;
-  let sumLng = 0;
-  for (let k = 0; k < puntos.length; k++) {
-    sumLat += puntos[k].lat;
-    sumLng += puntos[k].lng;
-  }
-  return {
-    lat: (sumLat / puntos.length).toFixed(6),
-    lng: (sumLng / puntos.length).toFixed(6),
-    total: puntos.length
-  };
-}
+    function extraerCoordsDeKml(textoXml) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(textoXml, 'text/xml');
+        const nodos = doc.getElementsByTagName('coordinates');
+        const puntos = [];
 
-function cargarImagenTerritorioActual() {
-  const clave = obtenerClaveKmlTerr();
-  const raw = localStorage.getItem(clave);
-  const wrap = document.getElementById('terr-kml-wrapper');
-  const nom = document.getElementById('terr-kml-nombre');
-  const inp = document.getElementById('terr-kml-input');
-  if (inp) inp.value = '';
-  if (!wrap || !nom) return;
+        for (let i = 0; i < nodos.length; i++) {
+            const crudo = (nodos[i].textContent || '').trim();
+            const partes = crudo.split(/\s+/);
+            for (let j = 0; j < partes.length; j++) {
+                const cols = partes[j].split(',');
+                const lng = parseFloat(cols[0]);
+                const lat = parseFloat(cols[1]);
+                if (Number.isFinite(lat) && Number.isFinite(lng)) {
+                    puntos.push({ lat: lat, lng: lng });
+                }
+            }
+        }
 
-  if (!raw) {
-    wrap.style.display = 'none';
-    nom.textContent = '';
-    return;
-  }
-
-  try {
-    const info = JSON.parse(raw);
-    nom.textContent =
-      '📄 ' + info.nombre + ' (' + info.lat + ', ' + info.lng + ')';
-    wrap.style.display = 'block';
-  } catch (e) {
-    wrap.style.display = 'none';
-  }
-}
-
-function guardarKmlTerritorio(input) {
-  const archivo = input.files && input.files[0];
-  if (!archivo) return;
-
-  const lector = new FileReader();
-  lector.onload = function (e) {
-    const texto = String(e.target.result || '');
-    const coords = extraerCoordsDeKml(texto);
-    if (!coords) {
-      input.value = '';
-      alert('No se encontraron coordenadas válidas en el KML.');
-      return;
+        if (!puntos.length) return null;
+        let sumLat = 0;
+        let sumLng = 0;
+        for (let k = 0; k < puntos.length; k++) {
+            sumLat += puntos[k].lat;
+            sumLng += puntos[k].lng;
+        }
+        return {
+            lat: (sumLat / puntos.length).toFixed(6),
+            lng: (sumLng / puntos.length).toFixed(6),
+            total: puntos.length
+        };
     }
-    const dato = {
-      nombre: archivo.name,
-      lat: coords.lat,
-      lng: coords.lng
-    };
-    localStorage.setItem(
-      obtenerClaveKmlTerr(),
-      JSON.stringify(dato)
-    );
-    cargarImagenTerritorioActual();
-  };
-  lector.readAsText(archivo);
-}
 
-function abrirRutaKmlTerritorio() {
-  const raw = localStorage.getItem(obtenerClaveKmlTerr());
-  if (!raw) return;
-  const info = JSON.parse(raw);
-  const destino = info.lat + ',' + info.lng;
-  const sub = 'www.';
-  const dom = 'google.com';
-  const ruta = '/maps/dir/?api=1&destination=';
-  const modo = '&travelmode=driving';
-  const url = 'https://' + sub + dom + ruta
-    + encodeURIComponent(destino) + modo;
-  window.open(url, '_blank', 'noopener');
-}
+    function renderizarEstadoKmlGeneral() {
+        const raw = localStorage.getItem(CLAVE_KML_GENERAL_TERR);
+        const infoBox = document.getElementById('terr-kml-general-info');
+        const nom = document.getElementById('terr-kml-general-nombre');
+        const inp = document.getElementById('terr-kml-general-input');
+        if (inp) inp.value = '';
+        if (!infoBox || !nom) return;
 
+        if (!raw) {
+            infoBox.style.display = 'none';
+            nom.textContent = '';
+            return;
+        }
 
-function borrarKmlTerritorio() {
-  if (!confirm('¿Quitar este archivo KML guardado?')) return;
-  localStorage.removeItem(obtenerClaveKmlTerr());
-  cargarImagenTerritorioActual();
-}
+        try {
+            const info = JSON.parse(raw);
+            nom.textContent = '📄 ' + info.nombre + ' (' + info.lat + ', ' + info.lng + ')';
+            infoBox.style.display = 'block';
+        } catch (e) {
+            infoBox.style.display = 'none';
+        }
+    }
 
+    function abrirModalMapaGeneralTerritorios() {
+        renderizarEstadoKmlGeneral();
+        document.getElementById('mapa-general-terr-modal').classList.add('active');
+    }
 
+    function cerrarModalMapaGeneralTerritorios() {
+        document.getElementById('mapa-general-terr-modal').classList.remove('active');
+    }
+
+    function guardarKmlGeneralTerritorios(input) {
+        const archivo = input.files && input.files[0];
+        if (!archivo) return;
+
+        const lector = new FileReader();
+        lector.onload = function (e) {
+            const texto = String(e.target.result || '');
+            const coords = extraerCoordsDeKml(texto);
+            if (!coords) {
+                input.value = '';
+                alert('No se encontraron coordenadas válidas en el KML.');
+                return;
+            }
+            const dato = {
+                nombre: archivo.name,
+                lat: coords.lat,
+                lng: coords.lng
+            };
+            try {
+                localStorage.setItem(CLAVE_KML_GENERAL_TERR, JSON.stringify(dato));
+                renderizarEstadoKmlGeneral();
+            } catch (err) {
+                alert('⚠️ No se pudo guardar el KML en la memoria del dispositivo.');
+            }
+        };
+        lector.readAsText(archivo);
+    }
+
+    function abrirKmlGeneralOsmAnd() {
+        const raw = localStorage.getItem(CLAVE_KML_GENERAL_TERR);
+        if (!raw) return;
+        const info = JSON.parse(raw);
+        window.location.href = construirUrlOsmAndAuto(info.lat, info.lng, info.nombre, 14);
+    }
+
+    function borrarKmlGeneralTerritorios() {
+        if (!confirm('¿Quitar el KML general guardado?')) return;
+        localStorage.removeItem(CLAVE_KML_GENERAL_TERR);
+        renderizarEstadoKmlGeneral();
+    }
+
+    function cargarImagenTerritorioActual() {
+        const clave = obtenerClaveKmlTerr();
+        const raw = localStorage.getItem(clave);
+        const wrap = document.getElementById('terr-kml-wrapper');
+        const nom = document.getElementById('terr-kml-nombre');
+        const inp = document.getElementById('terr-kml-input');
+        if (inp) inp.value = '';
+        if (!wrap || !nom) return;
+
+        if (!raw) {
+            wrap.style.display = 'none';
+            nom.textContent = '';
+            return;
+        }
+
+        try {
+            const info = JSON.parse(raw);
+            nom.textContent = '📄 ' + info.nombre + ' (' + info.lat + ', ' + info.lng + ')';
+            wrap.style.display = 'block';
+        } catch (e) {
+            wrap.style.display = 'none';
+        }
+    }
+
+    function guardarKmlTerritorio(input) {
+        const archivo = input.files && input.files[0];
+        if (!archivo) return;
+
+        const lector = new FileReader();
+        lector.onload = function (e) {
+            const texto = String(e.target.result || '');
+            const coords = extraerCoordsDeKml(texto);
+            if (!coords) {
+                input.value = '';
+                alert('No se encontraron coordenadas válidas en el KML.');
+                return;
+            }
+            const dato = {
+                nombre: archivo.name,
+                lat: coords.lat,
+                lng: coords.lng
+            };
+            try {
+                localStorage.setItem(obtenerClaveKmlTerr(), JSON.stringify(dato));
+                cargarImagenTerritorioActual();
+            } catch (err) {
+                alert('⚠️ No se pudo guardar el KML en la memoria del dispositivo.');
+            }
+        };
+        lector.readAsText(archivo);
+    }
+
+    function abrirRutaKmlTerritorio() {
+        const raw = localStorage.getItem(obtenerClaveKmlTerr());
+        if (!raw) return;
+        const info = JSON.parse(raw);
+        window.location.href = construirUrlOsmAndAuto(info.lat, info.lng, info.nombre, 16);
+    }
+
+    function borrarKmlTerritorio() {
+        if (!confirm('¿Quitar este archivo KML guardado?')) return;
+        localStorage.removeItem(obtenerClaveKmlTerr());
+        cargarImagenTerritorioActual();
+    }
     function cargarImagenMercadoActual() {
         const clave = obtenerClaveImagen('merc');
         const dataUrl = clave ? localStorage.getItem(clave) : null;
         const wrapper = document.getElementById('merc-img-wrapper');
         const img = document.getElementById('merc-img-preview');
-        if (dataUrl) { img.src = dataUrl; wrapper.style.display = 'block'; }
-        else { img.src = ''; wrapper.style.display = 'none'; }
+        const linkFotoMaps = document.getElementById('merc-foto-gmaps-link');
+        const nombre = document.getElementById('merc-nombre-texto').value.trim();
+        const coord = COORDS_MERCADOS[nombre.toLowerCase()] || null;
+
+        if (linkFotoMaps) {
+            linkFotoMaps.href = nombre ? construirUrlGoogleMapsMercado(nombre, coord) : '#';
+        }
+
+        if (dataUrl) {
+            img.src = dataUrl;
+            wrapper.style.display = 'block';
+        } else {
+            img.src = '';
+            wrapper.style.display = 'none';
+        }
     }
+
     function guardarImagenEntidad(tipo, input) {
         const archivo = input.files[0];
         if (!archivo) return;
@@ -934,26 +1121,42 @@ function borrarKmlTerritorio() {
         const box = document.getElementById('merc-map-preview-box');
         const iframe = document.getElementById('merc-map-iframe');
         const openLink = document.getElementById('merc-map-open-link');
+        const linkFotoMaps = document.getElementById('merc-foto-gmaps-link');
         const inputUbi = document.getElementById('merc-ubicacion');
 
         if (!nombre) {
             box.style.display = 'none';
             iframe.removeAttribute('src');
             openLink.href = '#';
+            if (linkFotoMaps) linkFotoMaps.href = '#';
             return;
         }
 
+        const coord = COORDS_MERCADOS[nombre.toLowerCase()] || null;
         const consulta = encodeURIComponent(nombre + ", Ciudad de Guatemala");
-        const embedUrl = "https://google.com" + consulta + "&t=&z=16&ie=UTF8&iwloc=&output=embed";
-        const mapsUrl = "https://google.com" + consulta;
+        const embedUrl = coord
+            ? GMAPS_BASE + '/maps?q=' + encodeURIComponent(coord.lat + ',' + coord.lon) + '&z=16&output=embed'
+            : GMAPS_BASE + '/maps?q=' + consulta + '&t=&z=16&ie=UTF8&iwloc=&output=embed';
+
+        const osmAndUrl = coord
+            ? construirUrlOsmAndAuto(coord.lat, coord.lon, nombre, 16)
+            : construirUrlOsmAndAuto(null, null, nombre, 16);
+        const gmapsUrl = construirUrlGoogleMapsMercado(nombre, coord);
 
         iframe.src = embedUrl;
-        openLink.href = mapsUrl;
+        openLink.href = osmAndUrl;
+        if (linkFotoMaps) linkFotoMaps.href = gmapsUrl;
         box.style.display = 'block';
 
         const actual = inputUbi.value.trim();
-        if (forzarEnlace || !actual || actual.startsWith('https://google.com')) {
-            inputUbi.value = mapsUrl;
+        if (
+            forzarEnlace ||
+            !actual ||
+            actual.startsWith(GMAPS_BASE) ||
+            actual.startsWith('geo:') ||
+            actual.startsWith('osmandmaps://')
+        ) {
+            inputUbi.value = gmapsUrl;
         }
     }
 
@@ -1137,6 +1340,7 @@ function borrarKmlTerritorio() {
             alert("💾 Guardado en tu lista local. Puedes editarlo o enviarlo cuando quieras.");
         }
     }
+
     async function enviarRegistroGuardado(id) {
         const index = registros.findIndex(r => r.id === id);
         if (index === -1) return;
@@ -1175,7 +1379,6 @@ function borrarKmlTerritorio() {
             alert("📴 Sin conexión: Quedó en cola y se enviará solo en cuanto regrese el internet.");
         }
     }
-
     function renderizarRegistros() {
         const listaTerr = document.getElementById('lista-territorios');
         const listaMerc = document.getElementById('lista-mercados');
@@ -1208,9 +1411,8 @@ function borrarKmlTerritorio() {
                 "🏠 *Ubicación / Detalles:* " + reg.ubicacion + "\n" +
                 "🗺️ *Ver en Google Maps:* " + linkMaps;
             const dominioWA = 'wa.me';
-const rutaWA = '/?text=';
-const urlWA = 'https://' + dominioWA + rutaWA + encodeURIComponent(mensajeWA);
-
+            const rutaWA = '/?text=';
+            const urlWA = 'https://' + dominioWA + rutaWA + encodeURIComponent(mensajeWA);
 
             const btnEnviarNube = !reg.enviado
                 ? '<button class="btn btn-send-sm" onclick="enviarRegistroGuardado(' + reg.id + ')">🚀 Enviar a Nube</button>'
@@ -1281,6 +1483,7 @@ const urlWA = 'https://' + dominioWA + rutaWA + encodeURIComponent(mensajeWA);
             cont.innerHTML = "<p style='color:#dc2626;'>Sin conexión por ahora para cargar datos del censo.</p>";
         }
     }
+
     function abrirEditarCenso(key) {
         const r = buzonCensoData[key];
         if (!r) return;
@@ -1321,7 +1524,6 @@ const urlWA = 'https://' + dominioWA + rutaWA + encodeURIComponent(mensajeWA);
             if (res.ok) { cerrarModalCenso(); cargarBuzonCenso(); alert("✅ Datos actualizados correctamente."); }
         } catch (e) { alert("❌ Error al actualizar los datos."); }
     }
-
     async function guardarCensoParaDespues(firebaseKey) {
         const r = buzonCensoData[firebaseKey];
         if (!r) return;
@@ -1380,6 +1582,7 @@ const urlWA = 'https://' + dominioWA + rutaWA + encodeURIComponent(mensajeWA);
             alert("❌ Error al enviar. Verifica tu conexión.");
         }
     }
+
     function eliminarRegistro(id) {
         if (confirm("¿Seguro que deseas eliminar este registro?")) {
             registros = registros.filter(r => r.id !== id);
@@ -1421,7 +1624,6 @@ const urlWA = 'https://' + dominioWA + rutaWA + encodeURIComponent(mensajeWA);
             cerrarModal();
         }
     }
-
     window.addEventListener('online', sincronizarColaOfflineAsig);
     window.addEventListener('offline', actualizarBannerOfflineAsig);
 
@@ -1468,6 +1670,7 @@ const urlWA = 'https://' + dominioWA + rutaWA + encodeURIComponent(mensajeWA);
 
     setInterval(vigilarBuzonCenso, 15000);
     vigilarBuzonCenso();
+
     function obtenerPendientesPorTipo(tipo) {
         return registros.filter(r => r.tipo === tipo && !r.enviado);
     }
@@ -1487,45 +1690,44 @@ const urlWA = 'https://' + dominioWA + rutaWA + encodeURIComponent(mensajeWA);
             return alert("No hay registros pendientes de envío en " + tipo + ".");
         }
 
-        const filas = pendientes.map((r, i) => `
-            <tr>
-                <td>${i + 1}</td>
-                <td>${escaparHtml(r.nombre)}</td>
-                <td>${escaparHtml(r.ubicacion)}${r.observaciones ? '<br><small>' + escaparHtml(r.observaciones) + '</small>' : ''}</td>
-                <td>${escaparHtml(r.asignado || 'Sin asignar')}</td>
-                <td>${escaparHtml(r.fecha || '')}</td>
-                <td style="width:16%;"></td>
-            </tr>
-        `).join('');
+        const filas = pendientes.map((r, i) =>
+            '<tr>' +
+                '<td>' + (i + 1) + '</td>' +
+                '<td>' + escaparHtml(r.nombre) + '</td>' +
+                '<td>' + escaparHtml(r.ubicacion) + (r.observaciones ? '<br><small>' + escaparHtml(r.observaciones) + '</small>' : '') + '</td>' +
+                '<td>' + escaparHtml(r.asignado || 'Sin asignar') + '</td>' +
+                '<td>' + escaparHtml(r.fecha || '') + '</td>' +
+                '<td style="width:16%;"></td>' +
+            '</tr>'
+        ).join('');
 
         const titulo = tipo === 'Territorio'
             ? 'Listado de Direcciones Pendientes - Territorios y Censo'
             : 'Listado de Registros Pendientes - Mercados';
 
-        document.getElementById('zona-impresion').innerHTML = `
-            <h2>${titulo}</h2>
-            <p class="print-meta">Fecha de impresión: ${hoy} | Total pendientes: ${pendientes.length}</p>
-            <table class="print-table">
-                <thead>
-                    <tr>
-                        <th style="width:4%;">#</th>
-                        <th style="width:18%;">Lugar / Persona</th>
-                        <th style="width:38%;">Dirección y Detalles</th>
-                        <th style="width:14%;">Asignado a</th>
-                        <th style="width:10%;">Fecha</th>
-                        <th style="width:16%;">Notas</th>
-                    </tr>
-                </thead>
-                <tbody>${filas}</tbody>
-            </table>
-        `;
+        document.getElementById('zona-impresion').innerHTML =
+            '<h2>' + titulo + '</h2>' +
+            '<p class="print-meta">Fecha de impresión: ' + hoy + ' | Total pendientes: ' + pendientes.length + '</p>' +
+            '<table class="print-table">' +
+                '<thead>' +
+                    '<tr>' +
+                        '<th style="width:4%;">#</th>' +
+                        '<th style="width:18%;">Lugar / Persona</th>' +
+                        '<th style="width:38%;">Dirección y Detalles</th>' +
+                        '<th style="width:14%;">Asignado a</th>' +
+                        '<th style="width:10%;">Fecha</th>' +
+                        '<th style="width:16%;">Notas</th>' +
+                    '</tr>' +
+                '</thead>' +
+                '<tbody>' + filas + '</tbody>' +
+            '</table>';
 
         window.print();
     }
 
     function escaparCSV(valor) {
         const texto = String(valor ?? '').replace(/"/g, '""');
-        return `"${texto}"`;
+        return '"' + texto + '"';
     }
 
     function descargarExcelCSV(tipo) {
@@ -1554,7 +1756,7 @@ const urlWA = 'https://' + dominioWA + rutaWA + encodeURIComponent(mensajeWA);
         const url = URL.createObjectURL(blob);
         const enlace = document.createElement('a');
         enlace.href = url;
-        enlace.download = `pendientes_${tipo.toLowerCase()}_${hoy}.csv`;
+        enlace.download = 'pendientes_' + tipo.toLowerCase() + '_' + hoy + '.csv';
         document.body.appendChild(enlace);
         enlace.click();
         document.body.removeChild(enlace);
