@@ -783,6 +783,7 @@ function construirUrlOsmAndAuto(lat, lon, nombre, zoomPersonalizado) {
 
 
 
+
     function construirUrlGoogleMapsMercado(nombre, coord) {
         if (coord) {
             return GMAPS_BASE + '/maps/search/?api=1&query=' + encodeURIComponent(coord.lat + ',' + coord.lon);
@@ -1116,8 +1117,7 @@ function construirUrlOsmAndAuto(lat, lon, nombre, zoomPersonalizado) {
     }
     function cerrarZoom() { document.getElementById('zoom-modal').classList.remove('active'); }
 
-    function actualizarMapaAutomaticoMercado(forzarEnlace) {
-        const nombre = document.getElementById('merc-nombre-texto').value.trim();
+ 
     function actualizarMapaAutomaticoMercado(forzarEnlace) {
     const nombre = document.getElementById('merc-nombre-texto').value.trim();
     const box = document.getElementById('merc-map-preview-box');
